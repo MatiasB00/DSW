@@ -1,8 +1,8 @@
 import { conflict } from '@hapi/boom';
 import bcrypt from 'bcryptjs';
-import { Prisma } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import * as userModel from '../models/userModel';
+import { Prisma } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import * as userModel from '../models/userModel.js';
 
 export interface UsuarioRegistroInput {
   nombre: string;

@@ -2,9 +2,9 @@ import { Request, ResponseToolkit } from "@hapi/hapi";
 import Boom from '@hapi/boom';
 import bycript from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import * as authModel from "./authModel";
-import { getJwtSecret } from './jwtsecret';
-import { getAuthCredentials } from './jwtAuth';
+import * as authModel from "./authModel.js";
+import { getJwtSecret } from './jwtsecret.js';
+import { getAuthCredentials } from './jwtAuth.js';
 
 function createToken(user: {
     IDUsuario: number;

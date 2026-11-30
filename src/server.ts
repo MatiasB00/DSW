@@ -1,12 +1,12 @@
 import Hapi from '@hapi/hapi';
-import { prisma } from '../lib/prisma';
-import { routes } from './routes';
-import { registerJwtAuth } from './auth/jwtAuth';
+import { prisma } from '../lib/prisma.js';
+import { routes } from './routes.js';
+import { registerJwtAuth } from './auth/jwtAuth.js';
 
 export async function createServer(): Promise<Hapi.Server> {
   const server = Hapi.server({
     port: Number(process.env.PORT ?? 3000),
-    host: 'localhost',
+    host: process.env.HOST ?? '0.0.0.0',
     routes: {
       validate: { options: { abortEarly: false, convert: true } },
     },

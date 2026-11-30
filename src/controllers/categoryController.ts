@@ -1,6 +1,6 @@
 import Boom from '@hapi/boom';
 import { Request, ResponseToolkit } from '@hapi/hapi';
-import * as category from '../models/categoryModel';
+import * as category from '../models/categoryModel.js';
 
 export function findAll() {
     return async (_request: Request, h: ResponseToolkit) =>

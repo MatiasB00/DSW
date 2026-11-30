@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { createServer } from './server';
+import { createServer } from './server.js';
 
 async function start(): Promise<void> {
   const server = await createServer();

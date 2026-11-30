@@ -1,8 +1,8 @@
 import Boom from '@hapi/boom';
 import Hapi from '@hapi/hapi';
 import jwt, { JwtPayload } from 'jsonwebtoken';
-import * as authModel from './authModel';
-import { getJwtSecret } from './jwtsecret';
+import * as authModel from './authModel.js';
+import { getJwtSecret } from './jwtsecret.js';
 
 export interface AuthCredentials {
   IDUsuario: number;

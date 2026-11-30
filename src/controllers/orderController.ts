@@ -2,9 +2,9 @@ import Boom from '@hapi/boom';
 import { Request, ResponseToolkit } from '@hapi/hapi';
 import Joi from 'joi';
 import { Readable } from 'node:stream';
-import * as orders from '../models/orderModel';
-import { getAuthCredentials } from '../auth/jwtAuth';
-import { PRINTING_SIZES } from '../shared/printingSizes';
+import * as orders from '../models/orderModel.js';
+import { getAuthCredentials } from '../auth/jwtAuth.js';
+import { PRINTING_SIZES } from '../shared/printingSizes.js';
 
 const MAX_PRINT_FILE_BYTES = 20 * 1024 * 1024;
 const printOrderPayloadSchema = Joi.object({

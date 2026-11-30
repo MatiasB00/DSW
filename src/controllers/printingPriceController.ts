@@ -1,6 +1,6 @@
 import Boom from '@hapi/boom';
 import { Request, ResponseToolkit } from '@hapi/hapi';
-import * as printingPrices from '../models/printingPriceModel';
+import * as printingPrices from '../models/printingPriceModel.js';
 
 export async function findAll(_request: Request, h: ResponseToolkit) {
   return h.response(await printingPrices.findAll()).code(200);

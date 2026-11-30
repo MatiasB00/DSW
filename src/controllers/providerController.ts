@@ -1,6 +1,6 @@
 import Boom from '@hapi/boom';
 import { Request, ResponseToolkit } from '@hapi/hapi';
-import * as provider from '../models/providerModel';
+import * as provider from '../models/providerModel.js';
 
 export function findAll() {
   return async (_request: Request, h: ResponseToolkit) =>

@@ -1,15 +1,15 @@
 import { ServerRoute } from '@hapi/hapi';
 import Joi from 'joi';
-import * as orderController from './controllers/orderController';
-import * as priceController from './controllers/priceController';
-import * as printingPriceController from './controllers/printingPriceController';
-import * as authController from './auth/authController';
-import * as userController from './controllers/userController';
-import * as productController from './controllers/productController';
-import * as providerController from './controllers/providerController';
-import * as categoryController from './controllers/categoryController';
-import { ORDER_STATUSES } from './models/orderModel';
-import { PRINTING_SIZES } from './shared/printingSizes';
+import * as orderController from './controllers/orderController.js';
+import * as priceController from './controllers/priceController.js';
+import * as printingPriceController from './controllers/printingPriceController.js';
+import * as authController from './auth/authController.js';
+import * as userController from './controllers/userController.js';
+import * as productController from './controllers/productController.js';
+import * as providerController from './controllers/providerController.js';
+import * as categoryController from './controllers/categoryController.js';
+import { ORDER_STATUSES } from './models/orderModel.js';
+import { PRINTING_SIZES } from './shared/printingSizes.js';
 
 const idParams = Joi.object({
   id: Joi.number().integer().positive().max(4294967295).required(),

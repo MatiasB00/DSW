@@ -1,6 +1,6 @@
 import Boom from '@hapi/boom';
-import { Prisma } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
+import { Prisma } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
 
 const MAX_MONEY_CENTS = 999_999_999_999;
 

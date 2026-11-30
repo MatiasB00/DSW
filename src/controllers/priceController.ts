@@ -1,5 +1,5 @@
 import { Request, ResponseToolkit } from '@hapi/hapi';
-import * as priceModel from '../models/priceModel';
+import * as priceModel from '../models/priceModel.js';
 
 export async function findAll(request: Request, h: ResponseToolkit) {
     const idProducto = Number(request.params.id);
