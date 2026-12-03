@@ -35,28 +35,16 @@ export function ProductForm({ productToEdit, onSaveSuccess, onCancelEdit, catego
 
     useEffect(() => {
         apiFetch('/api/proveedores')
-            .then(async (res) => {
-                if (!res.ok) throw new Error('Error al cargar proveedores.');
-                const data = await res.json();
-                setProviders(Array.isArray(data) ? data : []);
-            })
-            .catch((err) => {
-                console.error('Error al cargar proveedores:', err);
-                setProviders([]);
-            });
+            .then((res) => res.json())
+            .then((data) => setProviders(data))
+            .catch((err) => console.error('Error al cargar proveedores:', err));
     }, []);
 
     useEffect(() => {
         apiFetch('/api/categorias')
-            .then(async (res) => {
-                if (!res.ok) throw new Error('Error al cargar categorías.');
-                const data = await res.json();
-                setCategories(Array.isArray(data) ? data : []);
-            })
-            .catch((err) => {
-                console.error('Error al cargar categorías:', err);
-                setCategories([]);
-            });
+            .then((res) => res.json())
+            .then((data) => setCategories(data))
+            .catch((err) => console.error('Error al cargar categorías:', err));
     }, [categoriesVersion]);
 
     useEffect(() => {

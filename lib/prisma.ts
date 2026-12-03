@@ -11,8 +11,6 @@ const adapter = new PrismaMariaDb({
   password: decodeURIComponent(dbUrl.password),
   database: dbUrl.pathname.replace(/^\//, ''),
   connectionLimit: 5,
-  minimumIdle: 1,
-  acquireTimeout: 25000,
   connectTimeout: 20000,
   ssl: {
     rejectUnauthorized: false,
