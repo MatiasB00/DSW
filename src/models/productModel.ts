@@ -51,14 +51,14 @@ export async function findAll(): Promise<ProductQueryRow[]> {
       SELECT p.IDProducto, p.nombre, p.descripcion, p.stock, p.IDProveedor, c.IDCategoria, c.nombre AS categoria, pr.razonSocial AS proveedorNombre,
     COALESCE((
       SELECT prec.valor
-      FROM Precio prec
+      FROM precio prec
       WHERE prec.IDProducto = p.IDProducto
       ORDER BY prec.fechaDesde DESC
       LIMIT 1
       ), 0) AS precio
-    FROM Producto p 
-    LEFT JOIN Proveedor pr ON p.IDProveedor = pr.IDProveedor
-    LEFT JOIN Categoria c ON p.IDCategoria = c.IDCategoria 
+    FROM producto p 
+    LEFT JOIN proveedor pr ON p.IDProveedor = pr.IDProveedor
+    LEFT JOIN categoria c ON p.IDCategoria = c.IDCategoria 
     ORDER BY p.IDProducto
   `;
   return rows.map(toProductQueryRow);
@@ -69,14 +69,14 @@ export async function findOne(id: number): Promise<ProductQueryRow | undefined> 
       SELECT p.IDProducto, p.nombre, p.descripcion, p.stock, p.IDProveedor, c.IDCategoria, c.nombre AS categoria, pr.razonSocial AS proveedorNombre,
       COALESCE((
         SELECT prec.valor
-        FROM Precio prec
+        FROM precio prec
         WHERE prec.IDProducto = p.IDProducto
         ORDER BY prec.fechaDesde DESC
         LIMIT 1
         ), 0) AS precio
-      FROM Producto p 
-      LEFT JOIN Proveedor pr ON p.IDProveedor = pr.IDProveedor
-      LEFT JOIN Categoria c ON p.IDCategoria = c.IDCategoria
+      FROM producto p 
+      LEFT JOIN proveedor pr ON p.IDProveedor = pr.IDProveedor
+      LEFT JOIN categoria c ON p.IDCategoria = c.IDCategoria
       WHERE p.IDProducto = ${id}  
   `
   return found[0] ? toProductQueryRow(found[0]) : undefined;
