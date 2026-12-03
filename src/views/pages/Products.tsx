@@ -46,7 +46,7 @@ export function Products() {
                 const res = await fetch('/api/productos');
                 if (!res.ok) throw new Error('Error al consultar los productos.');
                 const data = await res.json();
-                setProducts(data);
+                setProducts(Array.isArray(data) ? data : []);
             } catch (err: any) {
                 setError(err.message || 'No se pudieron cargar los productos.');
             } finally {
@@ -59,9 +59,15 @@ export function Products() {
 
     useEffect(() => {
         fetch('/api/categorias')
-            .then((res) => res.json())
-            .then((data) => setCategories(data))
-            .catch((err) => console.error('Error al cargar categorías:', err));
+            .then(async (res) => {
+                if (!res.ok) throw new Error('Error al consultar las categorías.');
+                const data = await res.json();
+                setCategories(Array.isArray(data) ? data : []);
+            })
+            .catch((err) => {
+                console.error('Error al cargar categorías:', err);
+                setCategories([]);
+            });
     }, []);
 
     const menuItems: BranchedMenuItem[] = useMemo(() => [
