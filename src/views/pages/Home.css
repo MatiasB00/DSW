@@ -45,6 +45,10 @@
 }
 
 .service-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
   background-color: #fffdfa;
   padding-inline: 1.5rem;
   padding-block: 1.5rem;

@@ -75,7 +75,7 @@ export function Navbar() {
             <div className="navbar-container">
                 <div className="navbar-brand">
                     <Link to="/" className="navbar-logo" onClick={closeMenu}>
-                        Imprenta Mayorista
+                        DupliK8
                     </Link>
                 </div>
 

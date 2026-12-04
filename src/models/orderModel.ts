@@ -303,7 +303,7 @@ export async function create(input: CreateOrderInput): Promise<number> {
     });
 
     return order.IDPedido;
-  }).catch((error: unknown) => {
+  }, { maxWait: 10000, timeout: 25000 }).catch((error: unknown) => {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === 'P2002') {
         throw Boom.conflict('El pedido contiene productos repetidos.');

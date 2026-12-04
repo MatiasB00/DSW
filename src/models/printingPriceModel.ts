@@ -58,7 +58,7 @@ export async function create(input: PrintingPriceInput): Promise<void> {
         },
         select: { tamanio: true },
       });
-    });
+    }, { maxWait: 10000, timeout: 25000 });
   } catch (error) {
     if (isPrismaError(error) && error.code === 'P2002') {
       throw conflict('Ya existe un precio para ese tamaño y fecha.');
@@ -105,7 +105,7 @@ export async function update(
         select: { tamanio: true },
       });
       return true;
-    });
+    }, { maxWait: 10000, timeout: 25000 });
   } catch (error) {
     if (isPrismaError(error)) {
       if (error.code === 'P2002') {

@@ -5,6 +5,8 @@ import { Readable } from 'node:stream';
 import * as orders from '../models/orderModel.js';
 import { getAuthCredentials } from '../auth/jwtAuth.js';
 import { PRINTING_SIZES } from '../shared/printingSizes.js';
+import { sendOrderConfirmationEmail } from '../services/emailService.js';
+
 
 const MAX_PRINT_FILE_BYTES = 20 * 1024 * 1024;
 const printOrderPayloadSchema = Joi.object({
@@ -22,10 +24,11 @@ interface UploadedPdf extends Readable {
   };
 }
 
-async function validatePdf(upload: UploadedPdf): Promise<void> {
+async function validatePdf(upload: UploadedPdf): Promise<string> {
   if (!upload.hapi?.filename || !/\.pdf$/i.test(upload.hapi.filename)) {
     throw Boom.badRequest('El archivo adjunto debe tener extensión .pdf.');
   }
+  const fileName = upload.hapi.filename;
 
   let totalBytes = 0;
   let header = Buffer.alloc(0);
@@ -43,6 +46,8 @@ async function validatePdf(upload: UploadedPdf): Promise<void> {
   if (totalBytes < 5 || header.indexOf(Buffer.from('%PDF-')) === -1) {
     throw Boom.badRequest('El archivo enviado no parece ser un documento PDF válido.');
   }
+
+  return fileName;
 }
 
 export async function findAll(request: Request, h: ResponseToolkit) {
@@ -66,6 +71,9 @@ export async function create(request: Request, h: ResponseToolkit) {
   const payload = request.payload as Omit<orders.CreateOrderInput, 'IDUsuario'>;
   const id = await orders.create({ ...payload, IDUsuario: credentials.IDUsuario });
   const order = await orders.findOne(id);
+  if (order) {
+    await sendOrderConfirmationEmail(order, credentials);
+  }
   return h.response(order).code(201);
 }
 
@@ -87,13 +95,17 @@ export async function createPrint(request: Request, h: ResponseToolkit) {
     cantCopias: number;
     observacion: string;
   };
-  await validatePdf(archivo);
+  const fileName = await validatePdf(archivo);
   const id = await orders.create({
     IDUsuario: credentials.IDUsuario,
     tipo: 'impresion',
     impresion: details,
   });
-  return h.response(await orders.findOne(id)).code(201);
+  const order = await orders.findOne(id);
+  if (order) {
+    await sendOrderConfirmationEmail(order, credentials, { fileName });
+  }
+  return h.response(order).code(201);
 }
 
 export async function update(request: Request, h: ResponseToolkit) {

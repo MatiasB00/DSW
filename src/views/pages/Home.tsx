@@ -1,7 +1,24 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import './Home.css';
 
 export function Home() {
+    const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(localStorage.getItem('token')));
+
+    useEffect(() => {
+        const syncAuth = () => {
+            setIsAuthenticated(Boolean(localStorage.getItem('token')));
+        };
+
+        window.addEventListener('authChange', syncAuth);
+        window.addEventListener('storage', syncAuth);
+
+        return () => {
+            window.removeEventListener('authChange', syncAuth);
+            window.removeEventListener('storage', syncAuth);
+        };
+    }, []);
+
     return (
         <main className="home-container">
             <section className="hero-section">
@@ -14,26 +31,26 @@ export function Home() {
             </section>
 
             <section className="services-grid">
-                <div className="service-card">
+                <Link to="/productos" className="service-card">
                     <h3 className="service-title">Venta de Insumos</h3>
                     <p className="service-description">
                         Papeles, cartulinas, tintas y tóners por bulto o pallet con precios diferenciales y stock permanente.
                     </p>
-                </div>
+                </Link>
 
-                <div className="service-card">
+                <Link to="/pedido-impresion" className="service-card">
                     <h3 className="service-title">Trabajos de Impresión</h3>
                     <p className="service-description">
                         Impresión de folletería, afiches y catálogos en simple y doble faz en gran volumen con acabados de primera.
                     </p>
-                </div>
+                </Link>
 
-                <div className="service-card">
+                <Link to={isAuthenticated ? '/perfil' : '/login'} className="service-card">
                     <h3 className="service-title">Gestión de Pedidos</h3>
                     <p className="service-description">
-                        Carga tus requerimientos y haz el seguimiento en tiempo real del estado de producción y entrega de tu pedido.
+                        Gestiona tus pedidos de impresion, y pedidos de catalogo, viendo en tiempo real el estado de tu pedido.
                     </p>
-                </div>
+                </Link>
             </section>
         </main>
     );
