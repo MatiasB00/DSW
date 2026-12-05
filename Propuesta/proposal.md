@@ -34,7 +34,7 @@ Regularidad:
 Adicionales para Aprobación
 |Req|Detalle|
 |:-|:-|
-|CRUD |1. CRUD Usuario<br>2. CRUD Proveedores<br>3. CRUD Productos<br>4. CRUD Categorías<br>5. CRUD Precio<br>6. CRUD Pedido<br>7. CRUD Contacto<br>|
+|CRUD |1. CRUD Usuario<br>2. CRUD Proveedores<br>3. CRUD Productos<br>4. CRUD Categorías<br>5. CRUD Precio<br>6. CRUD Pedido<br>|
 |CUU/Epic|1. Registro e inicio de sesión de un usuario<br>2. Agregar productos al carrito y gestión de cantidades<br>3. Realizar el check-out y facturación de pedido completo|
 
 
@@ -44,4 +44,3 @@ Adicionales para Aprobación
 |:-|:-|
 |Listados |1. En panel admin, filtrado de proveedores por nombre. <br>2. En portal de cliente, listado de pedidos anteriores con detalle, filtrables por id, tipo y precio.|
 |CUU/Epic|1. Consumir servicios<br>2. Cancelación de pedido|
-|Otros|1. Envío de recordatorio de reserva por email|

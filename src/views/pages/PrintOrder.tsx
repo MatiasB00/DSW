@@ -22,6 +22,7 @@ export function PrintOrder() {
     const [colorType, setColorType] = useState<'blanco y negro' | 'color'>('blanco y negro');
     const [side, setSide] = useState<'simple' | 'doble'>('simple');
     const [file, setFile] = useState<File | null>(null);
+    const [copies, setCopies] = useState<number | ''>(1);
     const [pageCount, setPageCount] = useState<number | null>(null);
     const [note, setNote] = useState('');
     const [loadingPrices, setLoadingPrices] = useState(true);
@@ -47,21 +48,24 @@ export function PrintOrder() {
         () => prices.find((price) => price.tamanio === size),
         [prices, size],
     );
-    const copiesCount = pageCount === null
+    const sheetsPerCopy = pageCount === null
         ? null
         : side === 'doble'
             ? Math.ceil(pageCount / 2)
             : pageCount;
+    const totalSheets = sheetsPerCopy === null || copies === '' || copies < 1
+        ? null
+        : sheetsPerCopy * copies;
     const subtotal = useMemo(() => {
-        if (!currentPrice || copiesCount === null) return null;
+        if (!currentPrice || totalSheets === null) return null;
         const copyPrice = colorType === 'color'
             ? Number(currentPrice.precioColor)
             : Number(currentPrice.precioByN);
-        const total = copiesCount *
+        const total = totalSheets *
             (Number(currentPrice.precioTamanio) + copyPrice) *
             Number(currentPrice.factorGanancia);
         return Math.round((total + Number.EPSILON) * 100) / 100;
-    }, [copiesCount, currentPrice, colorType]);
+    }, [totalSheets, currentPrice, colorType]);
 
     const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = event.target.files?.[0] ?? null;
@@ -102,17 +106,22 @@ export function PrintOrder() {
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (!file || copiesCount === null || !currentPrice) return;
+        if (!file || totalSheets === null || sheetsPerCopy === null || !currentPrice) return;
         setSending(true);
         setError(null);
+
+        const copiesDetail = `Copias solicitadas: ${copies} (${sheetsPerCopy} ${sheetsPerCopy === 1 ? 'hoja' : 'hojas'} por copia)`;
+        const finalNote = note.trim()
+            ? `${copiesDetail} | ${note.trim()}`
+            : copiesDetail;
 
         const formData = new FormData();
         formData.append('archivo', file, file.name);
         formData.append('tamanio', size);
         formData.append('tipoColor', colorType);
         formData.append('faz', side);
-        formData.append('cantCopias', String(copiesCount));
-        if (note.trim()) formData.append('observacion', note.trim());
+        formData.append('cantCopias', String(totalSheets));
+        formData.append('observacion', finalNote.slice(0, 2000));
 
         try {
             const response = await apiFetch('/api/pedidos/impresion', {
@@ -172,6 +181,20 @@ export function PrintOrder() {
                             <option value="doble">Doble faz</option>
                         </select>
                     </label>
+                    <label>
+                        Cantidad de copias
+                        <input
+                            type="number"
+                            min={1}
+                            step={1}
+                            value={copies}
+                            onChange={(event) => {
+                                const val = event.target.value;
+                                setCopies(val === '' ? '' : Math.max(1, Math.floor(Number(val))));
+                            }}
+                            required
+                        />
+                    </label>
                 </fieldset>
 
                 <label>
@@ -184,10 +207,9 @@ export function PrintOrder() {
                     />
                 </label>
 
-                {pageCount !== null && copiesCount !== null && (
+                {pageCount !== null && sheetsPerCopy !== null && totalSheets !== null && (
                     <p className="print-order-pages" role="status">
-                        El PDF tiene {pageCount} paginas; se cobrarán {copiesCount} copias
-                        {side === 'doble' ? ' (Doble faz)' : ' (Simple Faz)'}.
+                        El PDF tiene {pageCount} {pageCount === 1 ? 'página' : 'páginas'} ({sheetsPerCopy} {sheetsPerCopy === 1 ? 'hoja' : 'hojas'} por copia, {side === 'doble' ? 'Doble faz' : 'Simple faz'}) &times; {copies} {copies === 1 ? 'copia' : 'copias'} = {totalSheets} {totalSheets === 1 ? 'hoja' : 'hojas'} a cobrar.
                     </p>
                 )}
 
@@ -226,7 +248,7 @@ export function PrintOrder() {
                 <button
                     className="print-order-submit"
                     type="submit"
-                    disabled={sending || loadingPrices || !currentPrice || copiesCount === null}
+                    disabled={sending || loadingPrices || !currentPrice || totalSheets === null}
                 >
                     {sending ? 'Enviando pedido...' : 'Crear pedido de impresión'}
                 </button>
