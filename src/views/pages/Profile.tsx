@@ -44,6 +44,7 @@ export function Profile() {
     const [error, setError] = useState<string | null>(null);
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
+    const [typeFilter, setTypeFilter] = useState<'todos' | 'insumo' | 'impresion'>('todos');
 
 
 
@@ -107,12 +108,22 @@ export function Profile() {
     };
 
     const filteredOrders = orders.filter((order) => {
+        const matchesType = typeFilter === 'todos' || order.tipo === typeFilter;
+        if (!matchesType) return false;
         if (!order.fecha) return true;
         const orderDate = new Date(order.fecha).toISOString().split('T')[0];
         if (startDate && orderDate < startDate) return false;
         if (endDate && orderDate > endDate) return false;
         return true;
     });
+
+    const hasActiveFilters = Boolean(startDate || endDate || typeFilter !== 'todos');
+
+    const clearFilters = () => {
+        setStartDate('');
+        setEndDate('');
+        setTypeFilter('todos');
+    };
 
     if (!user) {
         return (
@@ -159,6 +170,17 @@ export function Profile() {
 
                     {orders.length > 0 && (
                         <div className="profile-date-filter">
+                            <select
+                                aria-label="Filtrar por tipo de pedido"
+                                className="profile-filter-select"
+                                value={typeFilter}
+                                onChange={(e) => setTypeFilter(e.target.value as 'todos' | 'insumo' | 'impresion')}
+                            >
+                                <option value="todos">Todos los tipos</option>
+                                <option value="insumo">Insumos</option>
+                                <option value="impresion">Impresión</option>
+                            </select>
+
                             <div className="profile-date-group">
                                 <label htmlFor="profile-date-start">Desde:</label>
                                 <input
@@ -181,16 +203,13 @@ export function Profile() {
                                 />
                             </div>
 
-                            {(startDate || endDate) && (
+                            {hasActiveFilters && (
                                 <button
                                     type="button"
                                     className="btn-profile-clear-dates"
-                                    onClick={() => {
-                                        setStartDate('');
-                                        setEndDate('');
-                                    }}
+                                    onClick={clearFilters}
                                 >
-                                    Limpiar fechas
+                                    Limpiar filtros
                                 </button>
                             )}
                         </div>
@@ -217,19 +236,16 @@ export function Profile() {
                     </div>
                 ) : filteredOrders.length === 0 ? (
                     <div className="profile-state-box">
-                        <p className="profile-empty-title">No hay pedidos en el rango seleccionado</p>
+                        <p className="profile-empty-title">No hay pedidos que coincidan con los filtros</p>
                         <p className="profile-empty-desc">
-                            Probá con otras fechas o restablecé el filtro.
+                            Probá con otro tipo o rango de fechas, o restablecé los filtros.
                         </p>
                         <button
                             type="button"
                             className="btn-profile-primary"
-                            onClick={() => {
-                                setStartDate('');
-                                setEndDate('');
-                            }}
+                            onClick={clearFilters}
                         >
-                            Restablecer fechas
+                            Restablecer filtros
                         </button>
                     </div>
                 ) : (
@@ -247,7 +263,9 @@ export function Profile() {
                                 >
                                     <div className="profile-order-header">
                                         <div className="order-main-info">
-                                            <span className="order-id">Pedido #{order.IDPedido}</span>
+                                            <span className="order-id">
+                                                Pedido #{order.IDPedido} · {order.tipo === 'impresion' ? 'Impresión' : 'Insumos'}
+                                            </span>
                                             <span className="order-date">
                                                 {new Date(order.fecha).toLocaleDateString('es-AR', {
                                                     day: '2-digit',

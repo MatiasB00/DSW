@@ -137,6 +137,26 @@
     background-color: #ffffff;
 }
 
+.profile-filter-select {
+    inline-size: 100%;
+    padding-inline: 0.85rem;
+    padding-block: 0.65rem;
+    border: 1px solid #ebdcd0;
+    border-radius: 6px;
+    background-color: #faf6f0;
+    color: #2b211b;
+    font-size: 0.9rem;
+    outline: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.profile-filter-select:focus {
+    border-color: #b91c1c;
+    background-color: #ffffff;
+}
+
 .btn-profile-clear-dates {
     align-self: flex-start;
     background: none;
@@ -437,6 +457,19 @@
         padding-inline: 0.5rem;
         padding-block: 0.35rem;
         font-size: 0.82rem;
+    }
+
+    .profile-filter-select {
+        inline-size: auto;
+        padding-inline: 0.65rem;
+        padding-block: 0.42rem;
+        font-size: 0.85rem;
+        flex-shrink: 0;
+    }
+
+    .profile-date-filter {
+        flex-wrap: wrap;
+        justify-content: flex-end;
     }
 
     .profile-order-header {

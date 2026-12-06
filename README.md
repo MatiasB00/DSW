@@ -1,54 +1,104 @@
-# API de imprenta mayorista
+# DupliK8 — Portal de Imprenta Mayorista
 
-Backend REST en Node.js, TypeScript, Hapi, Joi y MySQL. La lógica HTTP está en `controllers`, las consultas y transacciones en `models`, y las rutas/esquemas de entrada en `routes`.
+Aplicación web full stack para la gestión y compra mayorista de insumos de imprenta y solicitud de pedidos de impresión en PDF.
 
-## Puesta en marcha
+- **Backend:** Node.js, TypeScript, Hapi (`@hapi/hapi`, `@hapi/inert`, `@hapi/boom`), Joi, Prisma ORM 7 y MySQL.
+- **Frontend:** React 19, React Router, Vite, PDF.js y CSS puro (*mobile-first*).
+- **Correos transaccionales:** API HTTP de Brevo (`src/services/emailService.ts`).
+- **Documentación del proyecto:** [docs/README.md](docs/README.md)
 
-1. Crear el esquema ejecutando `database/schema.sql` con MySQL 8.0.16 o superior.
-2. Copiar `.env.example` a `.env`, completar las credenciales de MySQL y reemplazar `JWT_SECRET` por un secreto aleatorio. Se puede generar con `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
-3. Ejecutar `npm install`.
-4. Ejecutar `npm run dev` para desarrollo, o `npm run build` y luego `npm start`.
+---
 
-El servidor escucha en `http://localhost:3000` por defecto. Los campos monetarios usan `DECIMAL(12,2)`. Los roles válidos son `cliente` y `admin`; el registro público siempre crea clientes. Para asignar un administrador, actualiza manualmente el campo `Usuario.rol` en la base de datos. El secreto JWT no debe compartirse ni subirse al repositorio.
+## Puesta en marcha (local sin conocimientos previos)
 
-## API
+### Requisitos previos
+- **Node.js** 20 o superior y **npm**.
+- Acceso a una base de datos **MySQL 8.0+** (local o en la nube, por ejemplo Aiven).
+
+### Instalación y configuración
+
+1. **Instalar dependencias:**
+   ```bash
+   npm install
+   ```
+
+2. **Configurar variables de entorno:**
+   Copiar `.env.example` a `.env` y completar los valores reales:
+   ```bash
+   cp .env.example .env
+   ```
+   - `DATABASE_URL`: cadena de conexión MySQL (por ejemplo la URI de Aiven con `?ssl-mode=REQUIRED`).
+   - `JWT_SECRET`: clave secreta aleatoria para firmar tokens. Podés generar una con:
+     ```bash
+     node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+     ```
+   - `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` y `BREVO_SENDER_NAME` *(opcional en local)*: credenciales de Brevo para enviar correos de confirmación al registrar pedidos. Si no se completan, los pedidos se registran igual y se omite el envío del mail.
+
+3. **Crear tablas y generar el cliente de Prisma:**
+   ```bash
+   npx prisma db push
+   npx prisma generate
+   ```
+   *(También se incluye el script SQL de referencia original en [database/schema.sql](database/schema.sql)).*
+
+### Ejecución
+
+- **Modo desarrollo (Frontend + Backend por separado):**
+  - Terminal 1 (API en `http://localhost:3000`):
+    ```bash
+    npm run dev
+    ```
+  - Terminal 2 (Frontend Vite en `http://localhost:5173`, con proxy automático hacia `/api`):
+    ```bash
+    npm run front
+    ```
+
+- **Modo producción (Servidor unificado):**
+  ```bash
+  npm run build
+  npm start
+  ```
+  `npm run build` genera el cliente de Prisma, compila el frontend en `dist/public` y compila TypeScript en `dist/`. Luego `npm start` levanta Hapi sirviendo tanto `/api/*` como la aplicación React en `http://0.0.0.0:3000` (o el `PORT` configurado).
+
+---
+
+## Usuarios, roles y acceso
+
+Los campos monetarios usan `DECIMAL(12,2)`. Los roles válidos son `cliente` y `admin`; el registro público (`/register` o `POST /api/auth/register`) siempre crea usuarios con rol `cliente`.
+
+Para promover un usuario a administrador desde la base de datos:
+```sql
+UPDATE usuario SET rol = 'admin' WHERE email = 'correo@ejemplo.com';
+```
+
+> Nunca subas el archivo `.env` ni compartas `JWT_SECRET` o `BREVO_API_KEY` en el repositorio.
+
+---
+
+## API REST
 
 Todos los endpoints están bajo `/api`.
 
 | Recurso | Operaciones |
 | --- | --- |
 | `/auth/register`, `/auth/login` | Registro e inicio de sesión públicos |
-| `/auth/me` | GET usuario de la sesión actual (requiere token) |
+| `/auth/me` | `GET` usuario de la sesión actual (requiere token) |
 | `/usuarios` | Operaciones administrativas (requieren rol `admin`) |
-| `/productos` | GET público; POST, PUT y DELETE requieren rol `admin` |
+| `/productos` | `GET` público; `POST`, `PUT` y `DELETE` requieren rol `admin` |
 | `/proveedores` | Operaciones administrativas (requieren rol `admin`) |
-| `/categorias` | GET público; POST, PUT y DELETE requieren rol `admin` |
-| `/productos/{id}/precios` | GET historial y POST precio (requieren rol `admin`) |
-| `/precios-impresiones` | GET público; POST requiere rol `admin` |
-| `/precios-impresiones/{tamanio}/{fechaDesde}` | PUT requiere rol `admin`; `fechaDesde` identifica el registro y no se modifica. No existe DELETE |
+| `/categorias` | `GET` público; `POST`, `PUT` y `DELETE` requieren rol `admin` |
+| `/productos/{id}/precios` | `GET` historial y `POST` precio (requieren rol `admin`) |
+| `/precios-impresiones` | `GET` público; `POST` requiere rol `admin` |
+| `/precios-impresiones/{tamanio}/{fechaDesde}` | `PUT` requiere rol `admin`; `fechaDesde` identifica el registro y no se modifica. No existe `DELETE` |
 | Tamaños de impresión | Solo se permiten `A1`, `A2`, `A3`, `A4`, `A5` y `A6` en precios y pedidos |
-| `/pedidos` | GET pedidos propios para clientes o todos para admins; POST requiere sesión |
-| `/pedidos/impresion` | POST multipart, requiere sesión; acepta PDF de hasta 20 MB |
-| `/pedidos/{id}` | GET solo para el dueño del pedido o un admin |
-| `/pedidos/{id}/estado` | PATCH de estado, solo para admins |
+| `/pedidos` | `GET` pedidos propios para clientes o todos para admins; `POST` requiere sesión |
+| `/pedidos/impresion` | `POST` multipart, requiere sesión; acepta PDF de hasta 20 MB |
+| `/pedidos/{id}` | `GET` solo para el dueño del pedido o un admin |
+| `/pedidos/{id}/estado` | `PATCH` de estado, solo para admins |
 
-El PDF se valida durante la solicitud y no se conserva en disco ni en la base de datos. La cantidad de copias se estima en el navegador leyendo las páginas del PDF con PDF.js; para doble faz se divide por dos y se redondea hacia arriba. Después de registrar el pedido el administrador no podrá descargar el archivo. El importe se vuelve a calcular en el servidor con el precio más reciente para el tamaño elegido.
+### Reglas de negocio y seguridad de la API
 
-Si ya existe la base de datos, será necesario actualizarla para incorporar los nuevos campos y restricciones definidos en `database/schema.sql`.
-
-Las solicitudes protegidas deben incluir `Authorization: Bearer <token>`. Los tokens vencen a las 8 horas. Una solicitud sin token válido recibe `401`; un usuario autenticado sin permisos recibe `403`. El ID del cliente al crear un pedido se obtiene de la sesión, no del cuerpo enviado por el navegador. Los pedidos no se pueden borrar ni editar; solo un admin puede cambiar su estado.
-
-Ejemplo de pedido de insumos:
-
-```json
-{
-  "tipo": "insumo",
-  "items": [{ "IDProducto": 1, "cantidad": 20 }]
-}
-```
-
-Los pedidos de impresión se envían como `multipart/form-data` a `/api/pedidos/impresion`, incluyendo `archivo` (PDF), `tamanio`, `tipoColor`, `faz` y `cantCopias`; `observacion` es opcional. El subtotal lo calcula el servidor y no se acepta del cliente.
-
-La base de datos mantiene las claves foráneas y restricciones locales; la regla de especialización total y disjunta (exactamente un subtipo por pedido) se asegura en la creación transaccional de la API, ya que MySQL no admite restricciones diferibles entre tablas.
-
-Los identificadores son autoincrementales. Los pedidos comienzan en estado `en preparacion`; los estados permitidos son `en preparacion`, `entregado` y `cancelado`. El borrado de un usuario con pedidos o de un producto que aparece en pedidos se rechaza por integridad referencial.
+- **Autenticación:** Las solicitudes protegidas deben incluir `Authorization: Bearer <token>`. Los tokens vencen a las 8 horas. Una solicitud sin token válido recibe `401`; un usuario autenticado sin permisos recibe `403`.
+- **Pedidos de insumos:** Se envían como JSON a `POST /api/pedidos` (`{ "tipo": "insumo", "items": [{ "IDProducto": 1, "cantidad": 20 }] }`). El descuento de stock y el cálculo de subtotales/total se ejecutan de forma transaccional en el servidor.
+- **Pedidos de impresión:** Se envían como `multipart/form-data` a `POST /api/pedidos/impresion`, incluyendo `archivo` (PDF, máx. 20 MB), `tamanio`, `tipoColor`, `faz` y `cantCopias`; `observacion` es opcional. El PDF se valida en la solicitud (extensión y firma `%PDF-`) y no se conserva en disco ni en la base de datos. La cantidad de hojas se calcula en el navegador con PDF.js multiplicando por la cantidad de copias solicitadas, y el subtotal lo vuelve a calcular el servidor con el precio vigente más reciente.
+- **Integridad de pedidos:** El `IDUsuario` del cliente se obtiene del JWT validado en el servidor (nunca del body). Los pedidos comienzan en estado `en preparacion` (estados permitidos: `en preparacion`, `entregado`, `cancelado`) y no se pueden editar ni eliminar; solo un admin puede actualizar su estado. El borrado de un usuario con pedidos o de un producto incluido en pedidos se rechaza por integridad referencial.
