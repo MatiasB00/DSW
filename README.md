@@ -11,6 +11,40 @@ Backend REST en Node.js, TypeScript, Hapi, Joi y MySQL. La lógica HTTP está en
 
 El servidor escucha en `http://localhost:3000` por defecto. Los campos monetarios usan `DECIMAL(12,2)`. Los roles válidos son `cliente` y `admin`; el registro público siempre crea clientes. Para asignar un administrador, actualiza manualmente el campo `Usuario.rol` en la base de datos. El secreto JWT no debe compartirse ni subirse al repositorio.
 
+## Tests unitarios
+
+Ejecuta los tests automatizados con:
+
+```bash
+npm test
+```
+
+Los tests de `src/shared/printingPrice.test.ts` verifican el cálculo del subtotal
+de impresión en blanco y negro, la selección del precio de color y el redondeo
+de fracciones de centavo. Son pruebas unitarias: no levantan la API ni requieren
+conexión a la base de datos.
+
+## Test de integración
+
+El test `src/models/orderModel.integration.test.ts` integra `orderModel`, Prisma
+y MySQL. Crea un usuario, un producto con stock 5 y un precio de `$10.00`; luego
+comprueba que un pedido de 2 unidades guarde un total y subtotal de `$20.00` y
+deje el stock en 3. Al finalizar elimina los registros creados.
+
+Este test requiere una base de datos separada, con el esquema del proyecto y un
+nombre terminado en `_test`; nunca debe apuntar a producción. Cuando la base esté
+disponible:
+
+1. Copia `.env.test.example` a `.env.test`.
+2. Configura `DATABASE_URL` con las credenciales de la base exclusiva de pruebas.
+3. Inicializa esa base con el esquema actual del proyecto.
+4. Ejecuta `npm run test:integration`.
+
+El setup verifica que `.env.test` exista y que el nombre de la base termine en
+`_test` antes de importar el cliente de Prisma. La configuración mantiene este
+test separado de `npm test`, que ejecuta únicamente los tests unitarios y no
+necesita base de datos.
+
 ## API
 
 Todos los endpoints están bajo `/api`.
