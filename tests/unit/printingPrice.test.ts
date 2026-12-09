@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { printSubtotalCents } from './printingPrice.js';
+import { printSubtotalCents } from '../../src/shared/printingPrice.js';
 
 describe('printSubtotalCents', () => {
   it('calcula el total de copias en blanco y negro', () => {

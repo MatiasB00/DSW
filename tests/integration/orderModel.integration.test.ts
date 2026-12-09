@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { prisma } from '../../lib/prisma.js';
-import * as orderModel from './orderModel.js';
+import * as orderModel from '../../src/models/orderModel.js';
 
 describe('orderModel.create (integración)', () => {
   let userId = 0;

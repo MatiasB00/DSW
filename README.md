@@ -19,14 +19,15 @@ Ejecuta los tests automatizados con:
 npm test
 ```
 
-Los tests de `src/shared/printingPrice.test.ts` verifican el cálculo del subtotal
+Los tests de `tests/unit/printingPrice.test.ts` verifican el cálculo del subtotal
 de impresión en blanco y negro, la selección del precio de color y el redondeo
-de fracciones de centavo. Son pruebas unitarias: no levantan la API ni requieren
-conexión a la base de datos.
+de fracciones de centavo, y `tests/unit/ConfirmModal.test.tsx` verifica el
+renderizado y eventos del modal de confirmación en frontend. Son pruebas unitarias:
+no levantan la API ni requieren conexión a la base de datos.
 
 ## Test de integración
 
-El test `src/models/orderModel.integration.test.ts` integra `orderModel`, Prisma
+El test `tests/integration/orderModel.integration.test.ts` integra `orderModel`, Prisma
 y MySQL. Crea un usuario, un producto con stock 5 y un precio de `$10.00`; luego
 comprueba que un pedido de 2 unidades guarde un total y subtotal de `$20.00` y
 deje el stock en 3. Al finalizar elimina los registros creados.
