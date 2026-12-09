@@ -1,8 +1,8 @@
 import Boom from '@hapi/boom';
 import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
-
-const MAX_MONEY_CENTS = 999_999_999_999;
+import { MAX_MONEY_CENTS, toCents } from '../shared/money.js';
+import { printSubtotalCents } from '../shared/printingPrice.js';
 
 export interface OrderItemInput {
   IDProducto: number;
@@ -29,16 +29,6 @@ export interface CreateOrderInput {
   impresion?: PrintOrderInput;
 }
 
-function toCents(value: string | number | Prisma.Decimal): number {
-  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(String(value));
-  if (!match) throw Boom.badRequest('El importe debe tener hasta dos decimales.');
-  const cents = Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
-  if (!Number.isSafeInteger(cents) || cents < 0 || cents > MAX_MONEY_CENTS) {
-    throw Boom.badRequest('El importe ingresado está fuera de los límites permitidos.');
-  }
-  return cents;
-}
-
 function ensureTotal(cents: number): number {
   if (!Number.isSafeInteger(cents) || cents < 0 || cents > MAX_MONEY_CENTS) {
     throw Boom.badRequest('El subtotal del pedido supera el máximo permitido.');
@@ -48,31 +38,6 @@ function ensureTotal(cents: number): number {
 
 function fromCents(cents: number): string {
   return `${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, '0')}`;
-}
-
-function printSubtotalCents(
-  copies: number,
-  price: {
-    precioTamanio: Prisma.Decimal;
-    precioByN: Prisma.Decimal;
-    precioColor: Prisma.Decimal;
-    factorGanancia: Prisma.Decimal;
-  },
-  tipoColor: PrintOrderInput['tipoColor'],
-): number {
-  const sizePriceCents = toCents(price.precioTamanio);
-  const copyPriceCents = toCents(
-    tipoColor === 'color' ? price.precioColor : price.precioByN,
-  );
-  const factorHundredths = toCents(price.factorGanancia);
-  const subtotalCents =
-    (BigInt(copies) * BigInt(sizePriceCents + copyPriceCents) *
-      BigInt(factorHundredths) + 50n) / 100n;
-
-  if (subtotalCents > BigInt(MAX_MONEY_CENTS)) {
-    throw Boom.badRequest('El subtotal del pedido supera el máximo permitido.');
-  }
-  return Number(subtotalCents);
 }
 
 export async function findAll(userId?: number) {

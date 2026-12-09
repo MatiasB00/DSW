@@ -7,6 +7,8 @@
     "dev": "tsx watch src/index.ts",
     "front": "vite",
     "build": "prisma generate && vite build && tsc",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "start": "node dist/src/index.js"
   },
   "dependencies": {
@@ -35,7 +37,8 @@
     "prisma": "^7.10.1",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
-    "vite": "^8.3.4"
+    "vite": "^8.3.4",
+    "vitest": "^5.1.2"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
