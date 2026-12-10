@@ -11,75 +11,71 @@ export interface productInput {
   IDCategoria?: number | null;
 }
 
-interface RawProductQueryRow {
-  IDProducto: number | bigint;
-  nombre: string;
-  descripcion: string;
-  stock: number | bigint;
-  IDProveedor: number | bigint | null;
-  IDCategoria: number | bigint | null;
-  categoria: string | null;
-  proveedorNombre: string | null;
-  precio: Prisma.Decimal | number | bigint;
+export async function findAll() {
+  const products = await prisma.producto.findMany({
+    select: {
+      IDProducto: true,
+      nombre: true,
+      descripcion: true,
+      stock: true,
+      IDProveedor: true,
+      IDCategoria: true,
+      categoria: { select: { nombre: true } },
+      proveedor: { select: { razonSocial: true } },
+      precio: {
+        select: { valor: true },
+        orderBy: { fechaDesde: 'desc' },
+        take: 1,
+      },
+    },
+    orderBy: { IDProducto: 'asc' },
+  });
+
+  return products.map((product) => ({
+    IDProducto: product.IDProducto,
+    nombre: product.nombre,
+    descripcion: product.descripcion,
+    stock: product.stock,
+    IDProveedor: product.IDProveedor,
+    IDCategoria: product.IDCategoria,
+    categoria: product.categoria?.nombre ?? null,
+    proveedorNombre: product.proveedor?.razonSocial ?? null,
+    precio: product.precio[0]?.valor ?? 0,
+  }));
 }
 
-interface ProductQueryRow {
-  IDProducto: number;
-  nombre: string;
-  descripcion: string;
-  stock: number;
-  IDProveedor: number | null;
-  IDCategoria: number | null;
-  categoria: string | null;
-  proveedorNombre: string | null;
-  precio: Prisma.Decimal | number;
-}
+export async function findOne(id: number) {
+  const product = await prisma.producto.findUnique({
+    where: { IDProducto: id },
+    select: {
+      IDProducto: true,
+      nombre: true,
+      descripcion: true,
+      stock: true,
+      IDProveedor: true,
+      IDCategoria: true,
+      categoria: { select: { nombre: true } },
+      proveedor: { select: { razonSocial: true } },
+      precio: {
+        select: { valor: true },
+        orderBy: { fechaDesde: 'desc' },
+        take: 1,
+      },
+    },
+  });
+  if (!product) return undefined;
 
-function toProductQueryRow(row: RawProductQueryRow): ProductQueryRow {
   return {
-    ...row,
-    IDProducto: Number(row.IDProducto),
-    stock: Number(row.stock),
-    IDProveedor: row.IDProveedor === null ? null : Number(row.IDProveedor),
-    IDCategoria: row.IDCategoria === null ? null : Number(row.IDCategoria),
-    precio: typeof row.precio === 'bigint' ? Number(row.precio) : row.precio,
+    IDProducto: product.IDProducto,
+    nombre: product.nombre,
+    descripcion: product.descripcion,
+    stock: product.stock,
+    IDProveedor: product.IDProveedor,
+    IDCategoria: product.IDCategoria,
+    categoria: product.categoria?.nombre ?? null,
+    proveedorNombre: product.proveedor?.razonSocial ?? null,
+    precio: product.precio[0]?.valor ?? 0,
   };
-}
-
-export async function findAll(): Promise<ProductQueryRow[]> {
-  const rows = await prisma.$queryRaw<RawProductQueryRow[]>`
-      SELECT p.IDProducto, p.nombre, p.descripcion, p.stock, p.IDProveedor, c.IDCategoria, c.nombre AS categoria, pr.razonSocial AS proveedorNombre,
-    COALESCE((
-      SELECT prec.valor
-      FROM precio prec
-      WHERE prec.IDProducto = p.IDProducto
-      ORDER BY prec.fechaDesde DESC
-      LIMIT 1
-      ), 0) AS precio
-    FROM producto p 
-    LEFT JOIN proveedor pr ON p.IDProveedor = pr.IDProveedor
-    LEFT JOIN categoria c ON p.IDCategoria = c.IDCategoria 
-    ORDER BY p.IDProducto
-  `;
-  return rows.map(toProductQueryRow);
-}
-
-export async function findOne(id: number): Promise<ProductQueryRow | undefined> {
-  const found = await prisma.$queryRaw<RawProductQueryRow[]>`
-      SELECT p.IDProducto, p.nombre, p.descripcion, p.stock, p.IDProveedor, c.IDCategoria, c.nombre AS categoria, pr.razonSocial AS proveedorNombre,
-      COALESCE((
-        SELECT prec.valor
-        FROM precio prec
-        WHERE prec.IDProducto = p.IDProducto
-        ORDER BY prec.fechaDesde DESC
-        LIMIT 1
-        ), 0) AS precio
-      FROM producto p 
-      LEFT JOIN proveedor pr ON p.IDProveedor = pr.IDProveedor
-      LEFT JOIN categoria c ON p.IDCategoria = c.IDCategoria
-      WHERE p.IDProducto = ${id}  
-  `
-  return found[0] ? toProductQueryRow(found[0]) : undefined;
 }
 
 export async function create(product: productInput): Promise<number> {
