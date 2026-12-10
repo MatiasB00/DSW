@@ -1,89 +1,78 @@
-# Wholesale Printing API
+# API de imprenta mayorista
 
-REST backend built with Node.js, TypeScript, Hapi, Joi, and MySQL. HTTP logic lives in `controllers`, data queries and transactions in `models`, and routes and input schemas in `routes`.
+Backend REST en Node.js, TypeScript, Hapi, Joi y MySQL. La lógica HTTP está en `controllers`, las consultas y transacciones en `models`, y las rutas/esquemas de entrada en `routes`.
 
-## Getting started
+## Puesta en marcha
 
-1. Create the database schema by running `database/schema.sql` with MySQL 8.0.16 or later.
-2. Copy `.env.example` to `.env`, provide the MySQL credentials, and replace `JWT_SECRET` with a random secret. Generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
-3. Run `npm install`.
-4. Run `npm run dev` for development, or `npm run build` followed by `npm start`.
+1. Crear el esquema ejecutando `database/schema.sql` con MySQL 8.0.16 o superior.
+2. Copiar `.env.example` a `.env`, completar las credenciales de MySQL y reemplazar `JWT_SECRET` por un secreto aleatorio. Se puede generar con `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+3. Ejecutar `npm install`.
+4. Ejecutar `npm run dev` para desarrollo, o `npm run build` y luego `npm start`.
 
-By default, the server listens on `http://localhost:3000`. Monetary values use `DECIMAL(12,2)`. Valid roles are `cliente` and `admin`; public registration always creates customers. To assign an administrator, update the `Usuario.rol` field directly in the database. Do not share or commit the JWT secret.
+El servidor escucha en `http://localhost:3000` por defecto. Los campos monetarios usan `DECIMAL(12,2)`. Los roles válidos son `cliente` y `admin`; el registro público siempre crea clientes. Para asignar un administrador, actualiza manualmente el campo `Usuario.rol` en la base de datos. El secreto JWT no debe compartirse ni subirse al repositorio.
 
-## Unit tests
+## Tests unitarios
 
-Run the automated tests with:
+Ejecuta los tests automatizados con:
 
 ```bash
 npm test
 ```
 
-The tests in `tests/unit/printingPrice.test.ts` verify black-and-white printing
-subtotals, color-price selection, and rounding of fractional cents.
-`tests/unit/ConfirmModal.test.tsx` verifies the frontend confirmation modal's
-rendering and events. These are unit tests: they do not start the API or require
-a database connection.
+Los tests de `src/shared/printingPrice.test.ts` verifican el cálculo del subtotal
+de impresión en blanco y negro, la selección del precio de color y el redondeo
+de fracciones de centavo. Son pruebas unitarias: no levantan la API ni requieren
+conexión a la base de datos.
 
-## Integration test
+## Test de integración
 
-The test `tests/integration/orderModel.integration.test.ts` integrates
-`orderModel`, Prisma, and MySQL. It creates a user, a product with stock 5, and
-a `$10.00` price, then verifies that ordering 2 units stores a `$20.00` order
-total and item subtotal and leaves the stock at 3. It removes the created
-records when finished.
+El test de integracion`src/models/orderModel.integration.test.ts`
+ testea `orderModel`, Prisma y MySQL. Crea un usuario, un producto con stock 5 
+ y un precio de `$10.00`. Luego comprueba que un pedido de 2 unidades guarde 
+ un total y subtotal de `$20.00` y deje el stock en 3. Al finalizar elimina los registros creados.
 
-This test requires a separate database with the project schema and a name ending
-in `_test`; it must never point to production. Once the test database is
-available:
+Este test requiere una base de datos separada, con el esquema del proyecto y un
+nombre terminado en `_test`; nunca debe apuntar a producción. Cuando la base esté
+disponible:
 
-1. Copy `.env.test.example` to `.env.test`.
-2. Set `DATABASE_URL` to the dedicated test database credentials.
-3. Initialize the database with the current project schema.
-4. Run `npm run test:integration`.
+1. Copia `.env.test.example` a `.env.test`.
+2. Configura `DATABASE_URL` con las credenciales de la base exclusiva de pruebas.
+3. Inicializa esa base con el esquema actual del proyecto.
+4. Ejecuta `npm run test:integration`.
 
-The setup verifies that `.env.test` exists and that the database name ends in
-`_test` before importing the Prisma client. This test is kept separate from
-`npm test`, which runs only unit tests and does not require a database.
+El setup verifica que `.env.test` exista y que el nombre de la base termine en
+`_test` antes de importar el cliente de Prisma. La configuración mantiene este
+test separado de `npm test`, que ejecuta únicamente los tests unitarios y no
+necesita base de datos.
 
 ## API
 
-All endpoints are under `/api`.
+Todos los endpoints están bajo `/api`.
 
 | Recurso | Operaciones |
 | --- | --- |
-| `/auth/register`, `/auth/login` | Public registration and login |
-| `/auth/me` | GET the current session user (token required) |
-| `/usuarios` | Administrative operations (requires the `admin` role) |
-| `/productos` | Public GET; POST, PUT, and DELETE require the `admin` role |
-| `/proveedores` | Administrative operations (requires the `admin` role) |
-| `/categorias` | Public GET; POST, PUT, and DELETE require the `admin` role |
-| `/productos/{id}/precios` | GET price history and POST a price (requires the `admin` role) |
-| `/precios-impresiones` | Public GET; POST requires the `admin` role |
-| `/precios-impresiones/{tamanio}/{fechaDesde}` | PUT requires the `admin` role; `fechaDesde` identifies the record and cannot be changed. DELETE is not available |
-| Printing sizes | Only `A1`, `A2`, `A3`, `A4`, `A5`, and `A6` are allowed for prices and orders |
-| `/pedidos` | GET the customer's own orders or all orders for admins; POST requires a session |
-| `/pedidos/impresion` | Multipart POST, requires a session; accepts PDFs up to 20 MB |
-| `/pedidos/{id}` | GET only for the order owner or an admin |
-| `/pedidos/{id}/estado` | PATCH order status, admins only |
+| `/auth/register`, `/auth/login` | Registro e inicio de sesión públicos |
+| `/auth/me` | GET usuario de la sesión actual (requiere token) |
+| `/usuarios` | Operaciones administrativas (requieren rol `admin`) |
+| `/productos` | GET público; POST, PUT y DELETE requieren rol `admin` |
+| `/proveedores` | Operaciones administrativas (requieren rol `admin`) |
+| `/categorias` | GET público; POST, PUT y DELETE requieren rol `admin` |
+| `/productos/{id}/precios` | GET historial y POST precio (requieren rol `admin`) |
+| `/precios-impresiones` | GET público; POST requiere rol `admin` |
+| `/precios-impresiones/{tamanio}/{fechaDesde}` | PUT requiere rol `admin`; `fechaDesde` identifica el registro y no se modifica. No existe DELETE |
+| Tamaños de impresión | Solo se permiten `A1`, `A2`, `A3`, `A4`, `A5` y `A6` en precios y pedidos |
+| `/pedidos` | GET pedidos propios para clientes o todos para admins; POST requiere sesión |
+| `/pedidos/impresion` | POST multipart, requiere sesión; acepta PDF de hasta 20 MB |
+| `/pedidos/{id}` | GET solo para el dueño del pedido o un admin |
+| `/pedidos/{id}/estado` | PATCH de estado, solo para admins |
 
-PDFs are validated during the request and are not stored on disk or in the
-database. The number of sheets is estimated in the browser by reading PDF pages
-with PDF.js; for double-sided printing, the page count is divided by two and
-rounded up. The administrator cannot download the file after the order is
-registered. The server recalculates the amount using the latest price for the
-selected size.
+El PDF se valida durante la solicitud y no se conserva en disco ni en la base de datos. La cantidad de copias se estima en el navegador leyendo las páginas del PDF con PDF.js; para doble faz se divide por dos y se redondea hacia arriba. Después de registrar el pedido el administrador no podrá descargar el archivo. El importe se vuelve a calcular en el servidor con el precio más reciente para el tamaño elegido.
 
-If the database already exists, update it to include the fields and constraints
-defined in `database/schema.sql`.
+Si ya existe la base de datos, será necesario actualizarla para incorporar los nuevos campos y restricciones definidos en `database/schema.sql`.
 
-Protected requests must include `Authorization: Bearer <token>`. Tokens expire
-after 8 hours. A request without a valid token receives `401`; an authenticated
-user without permission receives `403`. The customer ID for an order is taken
-from the session, not from the browser request body. Orders cannot be deleted
-or edited; only an admin can change their status.
+Las solicitudes protegidas deben incluir `Authorization: Bearer <token>`. Los tokens vencen a las 8 horas. Una solicitud sin token válido recibe `401`; un usuario autenticado sin permisos recibe `403`. El ID del cliente al crear un pedido se obtiene de la sesión, no del cuerpo enviado por el navegador. Los pedidos no se pueden borrar ni editar; solo un admin puede cambiar su estado.
 
-Example of an order for supplies:
+Ejemplo de pedido de insumos:
 
 ```json
 {
@@ -92,16 +81,8 @@ Example of an order for supplies:
 }
 ```
 
-Printing orders are sent as `multipart/form-data` to `/api/pedidos/impresion`,
-including `archivo` (PDF), `tamanio`, `tipoColor`, `faz`, and `cantCopias`;
-`observacion` is optional. The server calculates the subtotal; it is not
-accepted from the client.
+Los pedidos de impresión se envían como `multipart/form-data` a `/api/pedidos/impresion`, incluyendo `archivo` (PDF), `tamanio`, `tipoColor`, `faz` y `cantCopias`; `observacion` es opcional. El subtotal lo calcula el servidor y no se acepta del cliente.
 
-The database maintains foreign keys and local constraints. The API enforces the
-total and disjoint specialization rule (exactly one subtype per order) during
-transactional creation because MySQL does not support deferred constraints
-across tables.
+La base de datos mantiene las claves foráneas y restricciones locales; la regla de especialización total y disjunta (exactamente un subtipo por pedido) se asegura en la creación transaccional de la API, ya que MySQL no admite restricciones diferibles entre tablas.
 
-IDs are auto-incrementing. Orders start in the `en preparacion` state; allowed
-states are `en preparacion`, `entregado`, and `cancelado`. Deleting a user with
-orders or a product referenced by an order is rejected by referential integrity.
+Los identificadores son autoincrementales. Los pedidos comienzan en estado `en preparacion`; los estados permitidos son `en preparacion`, `entregado` y `cancelado`. El borrado de un usuario con pedidos o de un producto que aparece en pedidos se rechaza por integridad referencial.
