@@ -31,8 +31,8 @@ export type OrderSummaryForEmail =
 
 export interface EmailRecipient {
   email: string;
-  nombre: string;
-  apellido: string;
+  firstName: string;
+  lastName: string;
 }
 
 export interface SendOrderEmailOptions {
@@ -154,7 +154,7 @@ export async function sendOrderConfirmationEmail(
     ? `Pedido de impresión #${order.IDPedido} recibido - Duplik8`
     : `Confirmación de compra #${order.IDPedido} - Duplik8`;
 
-  const fullName = `${recipient.nombre} ${recipient.apellido}`.trim();
+  const fullName = `${recipient.firstName} ${recipient.lastName}`.trim();
   const orderTypeLabel = isPrint ? 'Pedido de Impresión' : 'Compra de Insumos';
 
   const htmlContent = `
@@ -165,7 +165,7 @@ export async function sendOrderConfirmationEmail(
           <p style="margin: 4px 0 0; font-size: 14px; opacity: 0.92;">${orderTypeLabel} #${order.IDPedido}</p>
         </div>
         <div style="padding: 20px 16px;">
-          <p style="margin: 0 0 12px; font-size: 15px;">Hola <strong>${escapeHtml(fullName || recipient.nombre)}</strong>,</p>
+          <p style="margin: 0 0 12px; font-size: 15px;">Hola <strong>${escapeHtml(fullName || recipient.firstName)}</strong>,</p>
           <p style="margin: 0 0 18px; font-size: 14px; color: #736257; line-height: 1.5;">
             Recibimos tu pedido correctamente. A continuación te dejamos el resumen de tu operación:
           </p>

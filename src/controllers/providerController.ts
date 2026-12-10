@@ -17,7 +17,7 @@ export function findOne() {
 
 export function create() {
   return async (request: Request, h: ResponseToolkit) => {
-    const id = await provider.create(request.payload as provider.providerInput);
+    const id = await provider.create(request.payload as provider.ProviderInput);
     return h.response({ id }).code(201);
   };
 }
@@ -26,7 +26,7 @@ export function update() {
   return async (request: Request, h: ResponseToolkit) => {
     const updated = await provider.update(
       Number(request.params.id),
-      request.payload as provider.providerInput,
+      request.payload as provider.ProviderInput,
     );
     if (!updated) throw Boom.notFound('No se encontró el provider solicitado.');
     return h.response({ message: 'providero actualizado.' }).code(200);

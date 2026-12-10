@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('navega al catálogo, abre el detalle de un producto y lo gestiona en el carrito', async ({ page }) => {
+test('navigates the catalog, opens product details, and manages the cart', async ({ page }) => {
   await page.goto('/productos');
 
   const firstCard = page.locator('.catalog-card').first();

@@ -5,11 +5,11 @@ import * as authModel from './authModel.js';
 import { getJwtSecret } from './jwtsecret.js';
 
 export interface AuthCredentials {
-  IDUsuario: number;
-  nombre: string;
-  apellido: string;
+  userId: number;
+  firstName: string;
+  lastName: string;
   email: string;
-  rol: 'cliente' | 'admin';
+  role: 'cliente' | 'admin';
   scope: string[];
 }
 
@@ -17,30 +17,30 @@ export function getAuthCredentials(value: unknown): AuthCredentials {
   if (
     typeof value !== 'object' ||
     value === null ||
-    !('IDUsuario' in value) ||
-    !('nombre' in value) ||
-    !('apellido' in value) ||
+    !('userId' in value) ||
+    !('firstName' in value) ||
+    !('lastName' in value) ||
     !('email' in value) ||
-    !('rol' in value) ||
+    !('role' in value) ||
     !('scope' in value)
   ) {
     throw Boom.unauthorized('No se pudo identificar al usuario autenticado.');
   }
 
-  const { IDUsuario, nombre, apellido, email, rol, scope } = value;
+  const { userId, firstName, lastName, email, role, scope } = value;
   if (
-    typeof IDUsuario !== 'number' ||
-    typeof nombre !== 'string' ||
-    typeof apellido !== 'string' ||
+    typeof userId !== 'number' ||
+    typeof firstName !== 'string' ||
+    typeof lastName !== 'string' ||
     typeof email !== 'string' ||
-    (rol !== 'cliente' && rol !== 'admin') ||
+    (role !== 'cliente' && role !== 'admin') ||
     !Array.isArray(scope) ||
     !scope.every((entry) => typeof entry === 'string')
   ) {
     throw Boom.unauthorized('Las credenciales del usuario no son válidas.');
   }
 
-  return { IDUsuario, nombre, apellido, email, rol, scope };
+  return { userId, firstName, lastName, email, role, scope };
 }
 
 export function registerJwtAuth(server: Hapi.Server): void {
@@ -75,21 +75,21 @@ export function registerJwtAuth(server: Hapi.Server): void {
         throw Boom.unauthorized('El token no contiene un usuario válido.');
       }
 
-      const usuario = await authModel.findById(payload.IDUsuario);
-      if (!usuario) {
+      const user = await authModel.findById(payload.IDUsuario);
+      if (!user) {
         throw Boom.unauthorized('La cuenta asociada al token ya no existe.');
       }
-      if (usuario.rol !== 'cliente' && usuario.rol !== 'admin') {
+      if (user.rol !== 'cliente' && user.rol !== 'admin') {
         throw Boom.forbidden('La cuenta tiene un rol no válido.');
       }
 
       const credentials: AuthCredentials = {
-        IDUsuario: usuario.IDUsuario,
-        nombre: usuario.nombre,
-        apellido: usuario.apellido,
-        email: usuario.email,
-        rol: usuario.rol,
-        scope: [usuario.rol],
+        userId: user.IDUsuario,
+        firstName: user.nombre,
+        lastName: user.apellido,
+        email: user.email,
+        role: user.rol,
+        scope: [user.rol],
       };
 
       return h.authenticated({ credentials });

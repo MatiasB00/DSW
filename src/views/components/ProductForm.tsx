@@ -89,12 +89,12 @@ export function ProductForm({ productToEdit, onSaveSuccess, onCancelEdit, catego
                 if (!resProd.ok) throw new Error('No se pudo actualizar el producto.');
 
                 if (Number(price) !== Number(productToEdit!.precio)) {
-                    const resPrecio = await apiFetch(`/api/productos/${productToEdit!.IDProducto}/precios`, {
+                    const priceResponse = await apiFetch(`/api/productos/${productToEdit!.IDProducto}/precios`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ valor: Number(price) }),
                     });
-                    if (!resPrecio.ok) throw new Error('No se pudo actualizar el precio.');
+                    if (!priceResponse.ok) throw new Error('No se pudo actualizar el precio.');
                 }
 
                 setMessage({ type: 'success', text: '¡Producto y precio actualizados con éxito!' });
@@ -114,12 +114,12 @@ export function ProductForm({ productToEdit, onSaveSuccess, onCancelEdit, catego
 
                 const dataProd = await resProd.json();
 
-                const resPrecio = await apiFetch(`/api/productos/${dataProd.id}/precios`, {
+                const priceResponse = await apiFetch(`/api/productos/${dataProd.id}/precios`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ valor: Number(price) }),
                 });
-                if (!resPrecio.ok) throw new Error('El producto se creó, pero no se pudo guardar su precio inicial.');
+                if (!priceResponse.ok) throw new Error('El producto se creó, pero no se pudo guardar su precio inicial.');
 
                 setMessage({ type: 'success', text: '¡Producto y precio inicial creados con éxito!' });
                 setName('');

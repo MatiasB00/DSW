@@ -3,7 +3,7 @@ import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 
 
-export interface PrecioItem {
+export interface ProductPriceEntry {
     IDProducto: number;
     fechaDesde: Date;
     valor: Prisma.Decimal;

@@ -7,7 +7,7 @@ describe('ConfirmModal', () => {
     cleanup();
   });
 
-  it('no renderiza contenido cuando isOpen es false', () => {
+  it('does not render content when isOpen is false', () => {
     render(
       <ConfirmModal
         isOpen={false}
@@ -21,7 +21,7 @@ describe('ConfirmModal', () => {
     expect(screen.queryByText('Eliminar Producto')).toBeNull();
   });
 
-  it('muestra título, mensaje y botones cuando isOpen es true', () => {
+  it('renders the title, message, and buttons when isOpen is true', () => {
     render(
       <ConfirmModal
         isOpen={true}
@@ -42,7 +42,7 @@ describe('ConfirmModal', () => {
     expect(screen.getByRole('button', { name: 'Volver' })).toBeTruthy();
   });
 
-  it('llama a onConfirm al hacer clic en el botón de confirmar', () => {
+  it('calls onConfirm when the confirm button is clicked', () => {
     const handleConfirm = vi.fn();
 
     render(
@@ -59,7 +59,7 @@ describe('ConfirmModal', () => {
     expect(handleConfirm).toHaveBeenCalledTimes(1);
   });
 
-  it('llama a onCancel al cancelar o presionar Escape', () => {
+  it('calls onCancel when cancel is clicked or Escape is pressed', () => {
     const handleCancel = vi.fn();
 
     render(

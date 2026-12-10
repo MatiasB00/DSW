@@ -150,8 +150,8 @@ export function AdminPrintingPrices() {
                             required
                         >
                             <option value="" disabled>Seleccionar tamaño</option>
-                            {PRINTING_SIZES.map((tamanio) => (
-                                <option key={tamanio} value={tamanio}>{tamanio}</option>
+                            {PRINTING_SIZES.map((size) => (
+                                <option key={size} value={size}>{size}</option>
                             ))}
                         </select>
                     </label>

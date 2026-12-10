@@ -45,11 +45,11 @@ export async function create(input: PrintingPriceInput): Promise<void> {
       const nextAfterLatest = latest // verifica si hubo un precio antes para ese tamaño o no. si existio, pone fecha de ese + 1 seg
         ? new Date(latest.fechaDesde.getTime() + 1000) //si nunca hubo, le pone la fecha y hora de ahora
         : now;
-      const fechaDesde = nextAfterLatest > now ? nextAfterLatest : now;
+      const effectiveDate = nextAfterLatest > now ? nextAfterLatest : now;
 
       await tx.preciosimpresiones.create({
         data: {
-          fechaDesde,
+          fechaDesde: effectiveDate,
           tamanio: input.tamanio,
           precioTamanio: input.precioTamanio,
           precioByN: input.precioByN,
@@ -69,10 +69,10 @@ export async function create(input: PrintingPriceInput): Promise<void> {
 
 export async function update(
   originalSize: string,
-  fechaDesde: string,
+  effectiveAt: string,
   input: PrintingPriceInput,
 ): Promise<boolean> {
-  const fechaPrisma = new Date(fechaDesde);
+  const effectiveDate = new Date(effectiveAt);
 
   try {
     return await prisma.$transaction(async (tx) => {
@@ -81,7 +81,7 @@ export async function update(
         where: {
           tamanio_fechaDesde: {
             tamanio: originalSize,
-            fechaDesde: fechaPrisma
+            fechaDesde: effectiveDate
           }
         },
         select: { tamanio: true },
@@ -92,7 +92,7 @@ export async function update(
         where: {
           tamanio_fechaDesde: {
             tamanio: originalSize,
-            fechaDesde: fechaPrisma
+            fechaDesde: effectiveDate
           }
         },
         data: {

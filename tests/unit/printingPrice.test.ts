@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { printSubtotalCents } from '../../src/shared/printingPrice.js';
 
 describe('printSubtotalCents', () => {
-  it('calcula el total de copias en blanco y negro', () => {
+  it('calculates the total for black-and-white copies', () => {
     const total = printSubtotalCents(
       10,
       {
@@ -17,7 +17,7 @@ describe('printSubtotalCents', () => {
     expect(total).toBe(7200);
   });
 
-  it('usa el precio color y redondea una fracción de centavo hacia arriba', () => {
+  it('uses the color price and rounds a fractional cent upward', () => {
     const total = printSubtotalCents(
       1,
       {

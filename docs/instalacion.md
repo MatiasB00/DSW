@@ -1,102 +1,104 @@
-# Guía de Instalación y Ejecución
+# Installation and Setup Guide
 
-Instrucciones paso a paso para instalar y ejecutar **DupliK8** desde cero sin conocimientos previos del desarrollo.
-
----
-
-## 1. Requisitos previos
-
-* **Node.js** versión 20 o superior (incluye `npm`).
-* Acceso a un servidor **MySQL 8.0+** (local o servicio externo en la nube como Aiven).
+Step-by-step instructions for installing and running **DupliK8** from scratch.
 
 ---
 
-## 2. Instalación
+## 1. Prerequisites
 
-1. Clonar el repositorio e ingresar al directorio del proyecto:
+* **Node.js** version 20 or later (includes `npm`).
+* Access to a **MySQL 8.0+** server (local or an external cloud service such as Aiven).
+
+---
+
+## 2. Installation
+
+1. Clone the repository and enter the project directory:
    ```bash
-   git clone <URL_DEL_REPOSITORIO>
+   git clone <REPOSITORY_URL>
    cd DSW
    ```
 
-2. Instalar todas las dependencias (backend y frontend):
+2. Install all backend and frontend dependencies:
    ```bash
    npm install
    ```
 
-3. Crear el archivo de variables de entorno copiando la plantilla `.env.example`:
+3. Create the environment file by copying the `.env.example` template:
    ```bash
    cp .env.example .env
    ```
-   *(En Windows PowerShell: `Copy-Item .env.example .env`)*.
+   *(In Windows PowerShell: `Copy-Item .env.example .env`.)*
 
-4. Editar `.env` con tus datos:
-   * `PORT`: puerto donde escuchará el servidor (por defecto `3000`).
-   * `HOST`: host de escucha (`0.0.0.0` o `localhost`).
-   * `DATABASE_URL`: cadena de conexión MySQL. Ejemplo local:
+4. Edit `.env` with your configuration:
+   * `PORT`: port the server listens on (default: `3000`).
+   * `HOST`: listening host (`0.0.0.0` or `localhost`).
+   * `DATABASE_URL`: MySQL connection string. Local example:
      ```env
      DATABASE_URL="mysql://root:1234@localhost:3306/imprenta_mayorista"
      ```
-     Ejemplo Aiven (con SSL):
+     Aiven example (with SSL):
      ```env
-     DATABASE_URL="mysql://usuario:password@host:puerto/defaultdb?ssl-mode=REQUIRED"
+     DATABASE_URL="mysql://username:password@host:port/defaultdb?ssl-mode=REQUIRED"
      ```
-   * `JWT_SECRET`: cadena secreta aleatoria. Puede generarse con:
+   * `JWT_SECRET`: random secret string. Generate one with:
      ```bash
      node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
      ```
-   * `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` *(opcional)*: credenciales de Brevo para envío de confirmaciones por mail. Si no se configuran, la aplicación funciona normalmente omitiendo el envío del correo.
+   * `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` *(optional)*: Brevo credentials for sending confirmation emails. If these are not configured, the application works normally without sending email.
 
-5. Crear las tablas en la base de datos y generar el cliente de Prisma:
+5. Create the database tables and generate the Prisma client:
    ```bash
    npx prisma db push
    npx prisma generate
    ```
-   *(De manera alternativa, si se utiliza MySQL local sin `prisma db push`, puede ejecutarse el esquema inicial de [database/schema.sql](../database/schema.sql)).*
+   *(Alternatively, for a local MySQL database without `prisma db push`, run the initial schema in [database/schema.sql](../database/schema.sql).)*
 
 ---
 
-## 3. Ejecución
+## 3. Running the application
 
-### Modo Desarrollo (Backend y Frontend separados con recarga automática)
-* **Terminal 1 — API Backend (`http://localhost:3000`):**
+### Development mode (backend and frontend run separately with hot reload)
+
+* **Terminal 1 — API backend (`http://localhost:3000`):**
   ```bash
   npm run dev
   ```
-* **Terminal 2 — Frontend React/Vite (`http://localhost:5173`):**
+* **Terminal 2 — React/Vite frontend (`http://localhost:5173`):**
   ```bash
   npm run front
   ```
-  El servidor de Vite redirige automáticamente las llamadas `/api/*` hacia `http://localhost:3000`.
+  The Vite server automatically forwards `/api/*` requests to `http://localhost:3000`.
 
-### Modo Producción (Servidor unificado)
-1. Compilar Prisma, Frontend (en `dist/public`) y Backend TypeScript (en `dist/`):
+### Production mode (single server)
+
+1. Build Prisma, the frontend (in `dist/public`), and the TypeScript backend (in `dist/`):
    ```bash
    npm run build
    ```
-2. Iniciar el servidor:
+2. Start the server:
    ```bash
    npm start
    ```
-   Acceder desde el navegador a `http://localhost:3000`.
+   Open `http://localhost:3000` in a browser.
 
 ---
 
-## 4. Crear usuario administrador inicial
+## 4. Creating the initial administrator account
 
-1. Registrarse normalmente desde `/register` en la interfaz web (se crea con rol `cliente`).
-2. Ejecutar en MySQL sobre la base configurada:
+1. Register normally at `/register` in the web interface (the account is created with the `cliente` role).
+2. Run this SQL statement in MySQL against the configured database:
    ```sql
-   UPDATE usuario SET rol = 'admin' WHERE email = 'tu_email@ejemplo.com';
+   UPDATE usuario SET rol = 'admin' WHERE email = 'your_email@example.com';
    ```
-3. Volver a iniciar sesión para acceder a `/admin`.
+3. Sign in again to access `/admin`.
 
 ---
 
-## 5. Ejecución de tests automatizados
+## 5. Running automated tests
 
-* **Tests unitarios (sin base de datos):** `npm test`
-* **Test de integración (requiere base `_test` y `.env.test`):** `npm run test:integration`
-* **Test End-to-End (Playwright):** `npm run test:e2e`
+* **Unit tests (no database required):** `npm test`
+* **Integration test (requires a `_test` database and `.env.test`):** `npm run test:integration`
+* **End-to-End test (Playwright):** `npm run test:e2e`
 
-Ver detalle de configuración, requisitos y evidencia en [Documentación y evidencia de tests](testing.md).
+See [Test documentation and execution evidence](testing.md) for configuration details, requirements, and evidence.

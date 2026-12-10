@@ -4,7 +4,7 @@ import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 import * as userModel from '../models/userModel.js';
 
-export interface UsuarioRegistroInput {
+export interface UserRegistrationInput {
   nombre: string;
   apellido: string;
   email: string;
@@ -44,19 +44,19 @@ export async function findById(id: number) {
   });
 }
 
-export async function create(datos: UsuarioRegistroInput) {
-  const contraseniaHash = await bcrypt.hash(datos.contrasenia, 10);
+export async function create(registrationData: UserRegistrationInput) {
+  const passwordHash = await bcrypt.hash(registrationData.contrasenia, 10);
 
   try {
-    const IDUsuario = await userModel.create({
-      nombre: datos.nombre,
-      apellido: datos.apellido,
-      email: datos.email,
-      contraseniaHash,
+    const userId = await userModel.create({
+      nombre: registrationData.nombre,
+      apellido: registrationData.apellido,
+      email: registrationData.email,
+      contraseniaHash: passwordHash,
     });
 
     return prisma.usuario.findUniqueOrThrow({
-      where: { IDUsuario },
+      where: { IDUsuario: userId },
       select: {
         IDUsuario: true,
         nombre: true,

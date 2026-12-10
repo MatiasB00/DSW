@@ -281,15 +281,15 @@ export async function create(input: CreateOrderInput): Promise<number> {
   });
 }
 
-export async function update(id: number, estado: OrderStatus): Promise<boolean> {
-  if (!ORDER_STATUSES.includes(estado)) {
+export async function update(id: number, status: OrderStatus): Promise<boolean> {
+  if (!ORDER_STATUSES.includes(status)) {
     throw Boom.badRequest('El estado del pedido no es válido.');
   }
 
   try {
     await prisma.pedido.update({
       where: { IDPedido: id },
-      data: { estado },
+      data: { estado: status },
     });
     return true;
   } catch (error) {

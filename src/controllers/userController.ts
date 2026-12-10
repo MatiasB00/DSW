@@ -17,7 +17,7 @@ export function findOne() {
 
 export function create() {
   return async (request: Request, h: ResponseToolkit) => {
-    const id = await user.create(request.payload as user.userInput);
+    const id = await user.create(request.payload as user.UserInput);
     return h.response({ id }).code(201);
   };
 }
@@ -26,7 +26,7 @@ export function update() {
   return async (request: Request, h: ResponseToolkit) => {
     const updated = await user.update(
       Number(request.params.id),
-      request.payload as user.userInput,
+      request.payload as user.UserInput,
     );
     if (!updated) throw Boom.notFound('No se encontró el usuario solicitado.');
     return h.response({ message: 'Usuario actualizado.' }).code(200);

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { prisma } from '../../lib/prisma.js';
 import * as orderModel from '../../src/models/orderModel.js';
 
-describe('orderModel.create (integración)', () => {
+describe('orderModel.create (integration)', () => {
   let userId = 0;
   let productId = 0;
 
@@ -53,7 +53,7 @@ describe('orderModel.create (integración)', () => {
     }
   });
 
-  it('guarda el total y descuenta el stock en una transacción', async () => {
+  it('saves the order total and decrements stock in a transaction', async () => {
     const orderId = await orderModel.create({
       IDUsuario: userId,
       tipo: 'insumo',

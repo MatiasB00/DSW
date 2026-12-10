@@ -52,7 +52,7 @@ async function validatePdf(upload: UploadedPdf): Promise<string> {
 
 export async function findAll(request: Request, h: ResponseToolkit) {
   const credentials = getAuthCredentials(request.auth.credentials);
-  const userId = credentials.rol === 'admin' ? undefined : credentials.IDUsuario;
+  const userId = credentials.role === 'admin' ? undefined : credentials.userId;
   return h.response(await orders.findAll(userId)).code(200);
 }
 
@@ -60,7 +60,7 @@ export async function findOne(request: Request, h: ResponseToolkit) {
   const credentials = getAuthCredentials(request.auth.credentials);
   const order = await orders.findOne(Number(request.params.id));
   if (!order) throw Boom.notFound('No se encontró el pedido solicitado.');
-  if (credentials.rol !== 'admin' && order.IDUsuario !== credentials.IDUsuario) {
+  if (credentials.role !== 'admin' && order.IDUsuario !== credentials.userId) {
     throw Boom.notFound('No se encontró el pedido solicitado.');
   }
   return h.response(order).code(200);
@@ -69,10 +69,14 @@ export async function findOne(request: Request, h: ResponseToolkit) {
 export async function create(request: Request, h: ResponseToolkit) {
   const credentials = getAuthCredentials(request.auth.credentials);
   const payload = request.payload as Omit<orders.CreateOrderInput, 'IDUsuario'>;
-  const id = await orders.create({ ...payload, IDUsuario: credentials.IDUsuario });
-  const order = await orders.findOne(id);
+  const orderId = await orders.create({ ...payload, IDUsuario: credentials.userId });
+  const order = await orders.findOne(orderId);
   if (order) {
-    await sendOrderConfirmationEmail(order, credentials);
+    await sendOrderConfirmationEmail(order, {
+      email: credentials.email,
+      firstName: credentials.firstName,
+      lastName: credentials.lastName,
+    });
   }
   return h.response(order).code(201);
 }
@@ -87,7 +91,7 @@ export async function createPrint(request: Request, h: ResponseToolkit) {
     throw Boom.badRequest(validation.error.message);
   }
 
-  const { archivo, ...details } = validation.value as {
+  const { archivo: uploadedFile, ...details } = validation.value as {
     archivo: UploadedPdf;
     tamanio: string;
     tipoColor: 'blanco y negro' | 'color';
@@ -95,24 +99,28 @@ export async function createPrint(request: Request, h: ResponseToolkit) {
     cantCopias: number;
     observacion: string;
   };
-  const fileName = await validatePdf(archivo);
-  const id = await orders.create({
-    IDUsuario: credentials.IDUsuario,
+  const fileName = await validatePdf(uploadedFile);
+  const orderId = await orders.create({
+    IDUsuario: credentials.userId,
     tipo: 'impresion',
     impresion: details,
   });
-  const order = await orders.findOne(id);
+  const order = await orders.findOne(orderId);
   if (order) {
-    await sendOrderConfirmationEmail(order, credentials, { fileName });
+    await sendOrderConfirmationEmail(order, {
+      email: credentials.email,
+      firstName: credentials.firstName,
+      lastName: credentials.lastName,
+    }, { fileName });
   }
   return h.response(order).code(201);
 }
 
 export async function update(request: Request, h: ResponseToolkit) {
-  const { estado } = request.payload as { estado: orders.OrderStatus };
+  const { estado: status } = request.payload as { estado: orders.OrderStatus };
   const updated = await orders.update(
     Number(request.params.id),
-    estado,
+    status,
   );
   if (!updated) throw Boom.notFound('No se encontró el pedido solicitado.');
   return h.response(await orders.findOne(Number(request.params.id))).code(200);

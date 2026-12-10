@@ -13,11 +13,11 @@ export type PrintingColor = 'blanco y negro' | 'color';
 export function printSubtotalCents(
   copies: number,
   price: PrintingPrice,
-  tipoColor: PrintingColor,
+  colorType: PrintingColor,
 ): number {
   const sizePriceCents = toCents(price.precioTamanio);
   const copyPriceCents = toCents(
-    tipoColor === 'color' ? price.precioColor : price.precioByN,
+    colorType === 'color' ? price.precioColor : price.precioByN,
   );
   const factorHundredths = toCents(price.factorGanancia);
   const subtotalCents =

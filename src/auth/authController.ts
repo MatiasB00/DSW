@@ -1,6 +1,6 @@
 import { Request, ResponseToolkit } from "@hapi/hapi";
 import Boom from '@hapi/boom';
-import bycript from 'bcryptjs';
+import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import * as authModel from "./authModel.js";
 import { getJwtSecret } from './jwtsecret.js';
@@ -18,21 +18,21 @@ function createToken(user: {
 }
 
 export async function register(request: Request, h: ResponseToolkit) {
-    const payload = request.payload as authModel.UsuarioRegistroInput;
+    const payload = request.payload as authModel.UserRegistrationInput;
 
-    const usuarioExistente = await authModel.findByEmail(payload.email);
-    if (usuarioExistente) {
+    const existingUser = await authModel.findByEmail(payload.email);
+    if (existingUser) {
         throw Boom.conflict('El email ya está registrado');
     };
 
-    const nuevoUsuario = await authModel.create(payload);
+    const newUser = await authModel.create(payload);
 
-    const token = createToken(nuevoUsuario);
+    const token = createToken(newUser);
 
     return h.response({
         mensaje: 'Usuario registrado exitosamente',
         token,
-        usuario: nuevoUsuario
+        usuario: newUser
     }).code(201);
 }
 
@@ -43,34 +43,40 @@ export async function login(request: Request, h: ResponseToolkit) {
         contrasenia: string
     }
 
-    const usuario = await authModel.findByEmail(email);
-    if (!usuario) {
+    const user = await authModel.findByEmail(email);
+    if (!user) {
         throw Boom.unauthorized('Credenciales inválidas');
     }
 
-    const esValida = await bycript.compare(contrasenia, usuario.contrasenia);
-    if (!esValida) {
+    const isValid = await bcrypt.compare(contrasenia, user.contrasenia);
+    if (!isValid) {
         throw Boom.unauthorized('Credenciales inválidas');
     }
 
-    const token = createToken(usuario);
+    const token = createToken(user);
 
     return h.response({
         mensaje: 'Inicio de sesion exitoso',
         token,
         usuario: {
-            IDUsuario: usuario.IDUsuario,
-            nombre: usuario.nombre,
-            apellido: usuario.apellido,
-            email: usuario.email,
-            rol: usuario.rol
+            IDUsuario: user.IDUsuario,
+            nombre: user.nombre,
+            apellido: user.apellido,
+            email: user.email,
+            rol: user.rol
         }
     }).code(200);
 }
 
 export async function me(request: Request, h: ResponseToolkit) {
-    const { IDUsuario, nombre, apellido, email, rol } =
+    const { userId, firstName, lastName, email, role } =
         getAuthCredentials(request.auth.credentials);
 
-    return h.response({ IDUsuario, nombre, apellido, email, rol }).code(200);
+    return h.response({
+        IDUsuario: userId,
+        nombre: firstName,
+        apellido: lastName,
+        email,
+        rol: role,
+    }).code(200);
 }

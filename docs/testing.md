@@ -1,74 +1,89 @@
-# Documentación y Evidencia de Tests Automatizados
+# Automated Test Documentation and Execution Evidence
 
-Todos los tests del proyecto están centralizados en el directorio [`tests/`](../tests) divididos por tipo: `unit/`, `integration/` y `e2e/`.
+All project tests are organized in the [`tests/`](../tests) directory by type:
+`unit/`, `integration/`, and `e2e/`.
 
 ---
 
-## 1. Tests Unitarios (`npm test`)
+## 1. Unit tests (`npm test`)
 
-Configurados en [`vitest.config.ts`](../vitest.config.ts) con dos proyectos (`backend` en entorno Node y `frontend` en entorno `jsdom` con `@testing-library/react`). No requieren servidor levantado ni conexión a base de datos.
+Configured in [`vitest.config.ts`](../vitest.config.ts) with two projects
+(`backend` in the Node environment and `frontend` in the `jsdom` environment
+with `@testing-library/react`). They do not require a running server or a
+database connection.
 
 * **Backend — [`tests/unit/printingPrice.test.ts`](../tests/unit/printingPrice.test.ts):**
-  * Prueba la función pura `printSubtotalCents` ([`src/shared/printingPrice.ts`](../src/shared/printingPrice.ts)).
-  * Casos verificados (2):
-    1. Calcula correctamente el total en centavos para copias en blanco y negro aplicando `factorGanancia`.
-    2. Selecciona `precioColor` cuando corresponde y redondea hacia arriba fracciones de centavo (`Math.ceil`).
+  * Tests the pure `printSubtotalCents` function
+    ([`src/shared/printingPrice.ts`](../src/shared/printingPrice.ts)).
+  * Verified cases (2):
+    1. Correctly calculates the subtotal in cents for black-and-white copies, applying `factorGanancia`.
+    2. Selects `precioColor` when appropriate and rounds fractional cents up (`Math.ceil`).
 
 * **Frontend — [`tests/unit/ConfirmModal.test.tsx`](../tests/unit/ConfirmModal.test.tsx):**
-  * Prueba el componente React `ConfirmModal` ([`src/views/components/ConfirmModal.tsx`](../src/views/components/ConfirmModal.tsx)).
-  * Casos verificados (4):
-    1. No renderiza contenido cuando `isOpen` es `false`.
-    2. Muestra título, mensaje y botones personalizados cuando `isOpen` es `true`, aplicando la clase `btn-modal-danger` en acciones destructivas.
-    3. Invoca `onConfirm` al hacer clic en el botón de confirmar.
-    4. Invoca `onCancel` al hacer clic en cancelar o presionar la tecla `Escape`.
+  * Tests the React `ConfirmModal` component
+    ([`src/views/components/ConfirmModal.tsx`](../src/views/components/ConfirmModal.tsx)).
+  * Verified cases (4):
+    1. Renders no content when `isOpen` is `false`.
+    2. Displays the title, message, and custom buttons when `isOpen` is `true`, applying the `btn-modal-danger` class to destructive actions.
+    3. Calls `onConfirm` when the confirm button is clicked.
+    4. Calls `onCancel` when cancel is clicked or the `Escape` key is pressed.
 
 ---
 
-## 2. Test de Integración (`npm run test:integration`)
+## 2. Integration test (`npm run test:integration`)
 
-Configurado en [`vitest.integration.config.ts`](../vitest.integration.config.ts) y separado de `npm test`. Integra el modelo [`orderModel`](../src/models/orderModel.ts), **Prisma ORM** y una base de datos **MySQL** real.
+Configured in [`vitest.integration.config.ts`](../vitest.integration.config.ts)
+and separate from `npm test`. It integrates the
+[`orderModel`](../src/models/orderModel.ts), **Prisma ORM**, and a real **MySQL**
+database.
 
-* **Setup de seguridad — [`tests/integration/integration.setup.ts`](../tests/integration/integration.setup.ts):**
-  * Carga `.env.test` con `override: true`.
-  * Valida que exista `DATABASE_URL` y exige que el nombre de la base termine en `_test` para evitar ejecutar pruebas sobre desarrollo o producción.
+* **Safety setup — [`tests/integration/integration.setup.ts`](../tests/integration/integration.setup.ts):**
+  * Loads `.env.test` with `override: true`.
+  * Verifies that `DATABASE_URL` is set and requires the database name to end in `_test` to prevent running tests against development or production databases.
 * **Suite — [`tests/integration/orderModel.integration.test.ts`](../tests/integration/orderModel.integration.test.ts):**
-  * En `beforeAll` crea un usuario, un producto con `stock = 5` y un precio vigente de `$10.00`.
-  * Ejecuta `orderModel.create` para un pedido de tipo `insumo` de 2 unidades.
-  * Verifica en MySQL que el `total` del pedido y el `subtotal` del ítem sean `'20.00'` y que el `stock` del producto baje de `5` a `3`.
-  * En `afterAll` elimina los registros creados y cierra la conexión (`prisma.$disconnect()`).
+  * In `beforeAll`, creates a user, a product with `stock = 5`, and a current price of `$10.00`.
+  * Calls `orderModel.create` to create an `insumo` order for 2 units.
+  * Verifies in MySQL that the order `total` and item `subtotal` are `'20.00'` and that the product `stock` decreases from `5` to `3`.
+  * In `afterAll`, deletes the created records and closes the connection (`prisma.$disconnect()`).
 
-### Cómo ejecutarlo
-1. Crear una base MySQL exclusiva cuyo nombre termine en `_test` (por ejemplo `imprenta_mayorista_test`) e inicializar sus tablas (`npx prisma db push` o ejecutando `database/schema.sql`).
-2. Copiar `.env.test.example` a `.env.test` con la `DATABASE_URL` apuntando a esa base `_test`.
-3. Ejecutar:
+### How to run
+
+1. Create a dedicated MySQL database whose name ends in `_test` (for example, `imprenta_mayorista_test`) and initialize its tables (`npx prisma db push` or by running `database/schema.sql`).
+2. Copy `.env.test.example` to `.env.test` and set `DATABASE_URL` to point to that `_test` database.
+3. Run:
    ```bash
    npm run test:integration
    ```
 
 ---
 
-## 3. Test End-to-End / E2E (`npm run test:e2e`)
+## 3. End-to-End test (`npm run test:e2e`)
 
-Configurado en [`playwright.config.ts`](../playwright.config.ts). Levanta/reutiliza la aplicación compilada (`npm start` en `http://localhost:3000`, o `E2E_BASE_URL` si se define) y automatiza un navegador real Chromium con **Playwright**.
+Configured in [`playwright.config.ts`](../playwright.config.ts). It starts or
+reuses the built application (`npm start` at `http://localhost:3000`, or
+`E2E_BASE_URL` if set) and automates a real Chromium browser with **Playwright**.
 
 * **Spec — [`tests/e2e/catalog-cart.spec.ts`](../tests/e2e/catalog-cart.spec.ts):**
-  1. Navega a `/productos` y espera la carga de las tarjetas del catálogo (`.catalog-card`).
-  2. Abre el modal de detalle del primer producto (`Ver detalles`) y comprueba el título.
-  3. Lo agrega al carrito (`Agregar al Carrito`) y verifica la confirmación (`¡Agregado!`).
-  4. Cierra el modal (`Seguir Explorando`), navega a `/carrito`, comprueba el producto con cantidad `1`, incrementa a `2` (`Aumentar cantidad`) y verifica que el botón `Confirmar Pedido` esté visible.
+  1. Navigates to `/productos` and waits for the catalog cards (`.catalog-card`).
+  2. Opens the first product's details modal (`Ver detalles`) and checks the title.
+  3. Adds the product to the cart (`Agregar al Carrito`) and verifies the confirmation (`¡Agregado!`).
+  4. Closes the modal (`Seguir Explorando`), navigates to `/carrito`, checks that the product quantity is `1`, increments it to `2` (`Aumentar cantidad`), and verifies that the `Confirmar Pedido` button is visible.
 
-### Cómo ejecutarlo
+### How to run
+
 ```bash
 npm run build
 npm run test:e2e
 ```
-*(Con navegador visible: `npm run test:e2e:headed`).*
+
+*(To run with a visible browser: `npm run test:e2e:headed`.)*
 
 ---
 
-## 4. Evidencia de Ejecución
+## 4. Execution evidence
 
-### Unitarios (`npm test`)
+### Unit tests (`npm test`)
+
 ```text
 > imprenta-mayorista-api@1.0.0 test
 > vitest run
@@ -83,7 +98,8 @@ npm run test:e2e
    Duration  2.70s
 ```
 
-### Integración (`npm run test:integration`)
+### Integration (`npm run test:integration`)
+
 ```text
 > imprenta-mayorista-api@1.0.0 test:integration
 > vitest run --config vitest.integration.config.ts
@@ -101,13 +117,14 @@ stderr | tests/integration/orderModel.integration.test.ts
 ```
 
 ### End-to-End (`npm run test:e2e`)
+
 ```text
 > imprenta-mayorista-api@1.0.0 test:e2e
 > playwright test
 
 Running 1 test using 1 worker
 
-  ok 1 tests\e2e\catalog-cart.spec.ts:3:1 › navega al catálogo, abre el detalle de un producto y lo gestiona en el carrito (6.1s)
+  ok 1 tests\e2e\catalog-cart.spec.ts:3:1 › navigates the catalog, opens product details, and manages the cart (6.1s)
   [WebServer] Error en GET /productos: Not Found
 
   1 passed (10.8s)

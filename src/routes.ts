@@ -15,14 +15,14 @@ const idParams = Joi.object({
   id: Joi.number().integer().positive().max(4294967295).required(),
 });
 
-const usuarioSchema = Joi.object({
+const userSchema = Joi.object({
   nombre: Joi.string().trim().min(1).max(100).required(),
   apellido: Joi.string().trim().min(1).max(100).required(),
   email: Joi.string().trim().email().max(254).required(),
   contraseniaHash: Joi.string().trim().min(6).max(20).required()
 }).unknown(false);
 
-const registroSchema = Joi.object({
+const registrationSchema = Joi.object({
   nombre: Joi.string().trim().min(1).max(100).required(),
   apellido: Joi.string().trim().min(1).max(100).required(),
   email: Joi.string().trim().email().max(254).required(),
@@ -35,7 +35,7 @@ const loginSchema = Joi.object({
 })
 
 
-const proveedorSchema = Joi.object({
+const providerSchema = Joi.object({
   cuit: Joi.string().trim().min(1).max(20).required(),
   razonSocial: Joi.string().trim().min(1).max(150).required(),
   email: Joi.string().trim().email().max(254).required(),
@@ -43,7 +43,7 @@ const proveedorSchema = Joi.object({
   direccion: Joi.string().trim().max(255).allow('', null).optional(),
 });
 
-const productoSchema = Joi.object({
+const productSchema = Joi.object({
   nombre: Joi.string().trim().min(1).max(150).required(),
   descripcion: Joi.string().allow('').required(),
   stock: Joi.number().integer().min(0).default(0).optional(),
@@ -51,7 +51,7 @@ const productoSchema = Joi.object({
   IDCategoria: Joi.number().integer().positive().allow(null).optional()
 });
 
-const precioSchema = Joi.object({
+const priceSchema = Joi.object({
   valor: Joi.number().precision(2).min(0).max(9999999999.99).required(),
 });
 
@@ -90,7 +90,7 @@ const updateOrderStatusSchema = Joi.object({
   estado: Joi.string().valid(...ORDER_STATUSES).required(),
 }).unknown(false);
 
-const categoriaSchema = Joi.object({
+const categorySchema = Joi.object({
   nombre: Joi.string().trim().min(1).max(30).required(),
 });
 
@@ -98,7 +98,7 @@ export const routes: ServerRoute[] = [
   {
     method: 'POST',
     path: '/api/auth/register',
-    options: { validate: { payload: registroSchema } },
+    options: { validate: { payload: registrationSchema } },
     handler: authController.register,
   },
   {
@@ -131,14 +131,14 @@ export const routes: ServerRoute[] = [
   {
     method: 'POST',
     path: '/api/proveedores',
-    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { payload: proveedorSchema } },
+    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { payload: providerSchema } },
     handler: providerController.create()
   },
 
   {
     method: 'PUT',
     path: '/api/proveedores/{id}',
-    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams, payload: proveedorSchema } },
+    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams, payload: providerSchema } },
     handler: providerController.update()
   },
 
@@ -166,14 +166,14 @@ export const routes: ServerRoute[] = [
   {
     method: 'POST',
     path: '/api/usuarios',
-    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { payload: usuarioSchema } },
+    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { payload: userSchema } },
     handler: userController.create()
   },
 
   {
     method: 'PUT',
     path: '/api/usuarios/{id}',
-    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams, payload: usuarioSchema } },
+    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams, payload: userSchema } },
     handler: userController.update()
   },
 
@@ -200,14 +200,14 @@ export const routes: ServerRoute[] = [
   {
     method: 'POST',
     path: '/api/productos',
-    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { payload: productoSchema } },
+    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { payload: productSchema } },
     handler: productController.create()
   },
 
   {
     method: 'PUT',
     path: '/api/productos/{id}',
-    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams, payload: productoSchema } },
+    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams, payload: productSchema } },
     handler: productController.update()
   },
 
@@ -233,7 +233,7 @@ export const routes: ServerRoute[] = [
   {
     method: 'POST',
     path: '/api/productos/{id}/precios',
-    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams, payload: precioSchema } },
+    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams, payload: priceSchema } },
     handler: priceController.create,
   },
   {
@@ -273,13 +273,13 @@ export const routes: ServerRoute[] = [
   {
     method: 'POST',
     path: '/api/categorias',
-    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { payload: categoriaSchema } },
+    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { payload: categorySchema } },
     handler: categoryController.create()
   },
   {
     method: 'PUT',
     path: '/api/categorias/{id}',
-    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams, payload: categoriaSchema } },
+    options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams, payload: categorySchema } },
     handler: categoryController.update()
   },
   {

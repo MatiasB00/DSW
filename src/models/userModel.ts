@@ -2,7 +2,7 @@ import { conflict } from '@hapi/boom';
 import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 
-export interface userInput {
+export interface UserInput {
   nombre: string;
   apellido: string;
   email: string;
@@ -41,7 +41,7 @@ export async function findOne(id: number) {
   });
 }
 
-export async function create(user: userInput): Promise<number> {
+export async function create(user: UserInput): Promise<number> {
   try {
     const created = await prisma.usuario.create({
       data: {
@@ -61,7 +61,7 @@ export async function create(user: userInput): Promise<number> {
   }
 }
 
-export async function update(id: number, user: userInput): Promise<boolean> {
+export async function update(id: number, user: UserInput): Promise<boolean> {
   try {
     await prisma.usuario.update({
       where: { IDUsuario: id },
