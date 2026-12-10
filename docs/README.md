@@ -16,7 +16,7 @@ Punto de entrada de la documentación del Trabajo Práctico de Desarrollo de Sof
 * **Aplicación deployada (Render):** [https://duplik8.onrender.com](https://duplik8.onrender.com)
 * **Repositorio:** [https://github.com/MatiasB00/DSW](https://github.com/MatiasB00/DSW)
 * **Pull Requests (PR / MR):**
-  * `[Completar con link al Pull Request]`
+  * Historial de cambios (commits en main): https://github.com/MatiasB00/DSW/commits/main
 * **Video Demo:**
   * https://www.youtube.com/watch?v=kvSG9SXQcW4
 * **Minutas de reunión y tracking de avance / issues:**
@@ -26,7 +26,6 @@ Punto de entrada de la documentación del Trabajo Práctico de Desarrollo de Sof
 
 ## Credenciales de Prueba (Deploy)
 
-> **Verificar antes de la entrega** que estas credenciales existan en la base de producción.
 
 | Rol | Email | Contraseña |
 | :--- | :--- | :--- |
