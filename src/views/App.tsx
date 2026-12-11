@@ -10,7 +10,6 @@ import { AdminPanel } from './pages/AdminPanel';
 import { Profile } from './pages/Profile';
 import { Products } from './pages/Products';
 import { Cart } from './pages/Cart';
-import { RequireAdmin } from './components/RequireAdmin';
 import { RequireAuth } from './components/RequireAuth';
 import { PrintOrder } from './pages/PrintOrder';
 
@@ -25,7 +24,7 @@ export function App() {
           <Route path="/productos" element={<Products />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/admin" element={<RequireAdmin><AdminPanel /></RequireAdmin>} />
+          <Route path="/admin" element={<RequireAuth><AdminPanel /></RequireAuth>} />
           <Route path="/pedido-impresion" element={<RequireAuth><PrintOrder /></RequireAuth>} />
           <Route path="/perfil" element={<Profile />} />
           <Route path="/carrito" element={<Cart />} />
