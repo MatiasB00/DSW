@@ -1,42 +1,30 @@
-import Boom from '@hapi/boom';
 import { Request, ResponseToolkit } from '@hapi/hapi';
-import * as provider from '../models/providerModel.js';
+import { ProviderInput } from '../entities/providerEntity.js';
+import * as providerService from '../services/providerService.js';
 
-export function findAll() {
-  return async (_request: Request, h: ResponseToolkit) =>
-    h.response(await provider.findAll()).code(200);
+export async function findAll(_request: Request, h: ResponseToolkit) {
+  return h.response(await providerService.findAll()).code(200);
 }
 
-export function findOne() {
-  return async (request: Request, h: ResponseToolkit) => {
-    const record = await provider.findOne(Number(request.params.id));
-    if (!record) throw Boom.notFound('No se encontró el provider solicitado.');
-    return h.response(record).code(200);
-  };
+export async function findOne(request: Request, h: ResponseToolkit) {
+  const record = await providerService.findOne(Number(request.params.id));
+  return h.response(record).code(200);
 }
 
-export function create() {
-  return async (request: Request, h: ResponseToolkit) => {
-    const id = await provider.create(request.payload as provider.ProviderInput);
-    return h.response({ id }).code(201);
-  };
+export async function create(request: Request, h: ResponseToolkit) {
+  const id = await providerService.create(request.payload as ProviderInput);
+  return h.response({ id }).code(201);
 }
 
-export function update() {
-  return async (request: Request, h: ResponseToolkit) => {
-    const updated = await provider.update(
-      Number(request.params.id),
-      request.payload as provider.ProviderInput,
-    );
-    if (!updated) throw Boom.notFound('No se encontró el provider solicitado.');
-    return h.response({ message: 'providero actualizado.' }).code(200);
-  };
+export async function update(request: Request, h: ResponseToolkit) {
+  await providerService.update(
+    Number(request.params.id),
+    request.payload as ProviderInput,
+  );
+  return h.response({ message: 'Proveedor actualizado.' }).code(200);
 }
 
-export function remove() {
-  return async (request: Request, h: ResponseToolkit) => {
-    const removed = await provider.remove(Number(request.params.id));
-    if (!removed) throw Boom.notFound('No se encontró el provider solicitado.');
-    return h.response().code(204);
-  };
+export async function remove(request: Request, h: ResponseToolkit) {
+  await providerService.remove(Number(request.params.id));
+  return h.response().code(204);
 }

@@ -3,12 +3,12 @@ import Joi from 'joi';
 import * as orderController from './controllers/orderController.js';
 import * as priceController from './controllers/priceController.js';
 import * as printingPriceController from './controllers/printingPriceController.js';
-import * as authController from './auth/authController.js';
+import * as authController from './controllers/authController.js';
 import * as userController from './controllers/userController.js';
 import * as productController from './controllers/productController.js';
 import * as providerController from './controllers/providerController.js';
 import * as categoryController from './controllers/categoryController.js';
-import { ORDER_STATUSES } from './models/orderModel.js';
+import { ORDER_STATUSES } from './entities/orderEntity.js';
 import { PRINTING_SIZES } from './shared/printingSizes.js';
 
 const idParams = Joi.object({
@@ -118,104 +118,104 @@ export const routes: ServerRoute[] = [
     method: 'GET',
     path: '/api/proveedores',
     options: { auth: { strategy: 'jwt', scope: ['admin'] } },
-    handler: providerController.findAll()
+    handler: providerController.findAll
   },
 
   {
     method: 'GET',
     path: '/api/proveedores/{id}',
     options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams } },
-    handler: providerController.findOne()
+    handler: providerController.findOne
   },
 
   {
     method: 'POST',
     path: '/api/proveedores',
     options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { payload: providerSchema } },
-    handler: providerController.create()
+    handler: providerController.create
   },
 
   {
     method: 'PUT',
     path: '/api/proveedores/{id}',
     options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams, payload: providerSchema } },
-    handler: providerController.update()
+    handler: providerController.update
   },
 
   {
     method: 'DELETE',
     path: '/api/proveedores/{id}',
     options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams } },
-    handler: providerController.remove()
+    handler: providerController.remove
   },
 
   {
     method: 'GET',
     path: '/api/usuarios',
     options: { auth: { strategy: 'jwt', scope: ['admin'] } },
-    handler: userController.findAll()
+    handler: userController.findAll
   },
 
   {
     method: 'GET',
     path: '/api/usuarios/{id}',
     options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams } },
-    handler: userController.findOne()
+    handler: userController.findOne
   },
 
   {
     method: 'POST',
     path: '/api/usuarios',
     options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { payload: userSchema } },
-    handler: userController.create()
+    handler: userController.create
   },
 
   {
     method: 'PUT',
     path: '/api/usuarios/{id}',
     options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams, payload: userSchema } },
-    handler: userController.update()
+    handler: userController.update
   },
 
   {
     method: 'DELETE',
     path: '/api/usuarios/{id}',
     options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams } },
-    handler: userController.remove()
+    handler: userController.remove
   },
 
   {
     method: 'GET',
     path: '/api/productos',
-    handler: productController.findAll()
+    handler: productController.findAll
   },
 
   {
     method: 'GET',
     path: '/api/productos/{id}',
     options: { validate: { params: idParams } },
-    handler: productController.findOne()
+    handler: productController.findOne
   },
 
   {
     method: 'POST',
     path: '/api/productos',
     options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { payload: productSchema } },
-    handler: productController.create()
+    handler: productController.create
   },
 
   {
     method: 'PUT',
     path: '/api/productos/{id}',
     options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams, payload: productSchema } },
-    handler: productController.update()
+    handler: productController.update
   },
 
   {
     method: 'DELETE',
     path: '/api/productos/{id}',
     options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams } },
-    handler: productController.remove()
+    handler: productController.remove
   },
 
   {
@@ -262,31 +262,31 @@ export const routes: ServerRoute[] = [
   {
     method: 'GET',
     path: '/api/categorias',
-    handler: categoryController.findAll()
+    handler: categoryController.findAll
   },
   {
     method: 'GET',
     path: '/api/categorias/{id}',
     options: { validate: { params: idParams } },
-    handler: categoryController.findOne()
+    handler: categoryController.findOne
   },
   {
     method: 'POST',
     path: '/api/categorias',
     options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { payload: categorySchema } },
-    handler: categoryController.create()
+    handler: categoryController.create
   },
   {
     method: 'PUT',
     path: '/api/categorias/{id}',
     options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams, payload: categorySchema } },
-    handler: categoryController.update()
+    handler: categoryController.update
   },
   {
     method: 'DELETE',
     path: '/api/categorias/{id}',
     options: { auth: { strategy: 'jwt', scope: ['admin'] }, validate: { params: idParams } },
-    handler: categoryController.remove()
+    handler: categoryController.remove
   },
 
   {

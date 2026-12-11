@@ -2,13 +2,6 @@ import { conflict } from '@hapi/boom';
 import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 
-
-export interface ProductPriceEntry {
-    IDProducto: number;
-    fechaDesde: Date;
-    valor: Prisma.Decimal;
-}
-
 export async function findAll(id: number) {
     return prisma.precio.findMany({
         select: {

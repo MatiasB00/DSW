@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { prisma } from '../../lib/prisma.js';
-import * as orderModel from '../../src/models/orderModel.js';
+import * as orderRepository from '../../src/repositories/orderRepository.js';
 
 describe('orderModel.create (integration)', () => {
   let userId = 0;
@@ -54,7 +54,7 @@ describe('orderModel.create (integration)', () => {
   });
 
   it('saves the order total and decrements stock in a transaction', async () => {
-    const orderId = await orderModel.create({
+    const orderId = await orderRepository.create({
       IDUsuario: userId,
       tipo: 'insumo',
       items: [{ IDProducto: productId, cantidad: 2 }],

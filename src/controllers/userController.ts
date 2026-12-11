@@ -1,42 +1,30 @@
-import Boom from '@hapi/boom';
 import { Request, ResponseToolkit } from '@hapi/hapi';
-import * as user from '../models/userModel.js';
+import { UserInput } from '../entities/userEntity.js';
+import * as userService from '../services/userService.js';
 
-export function findAll() {
-  return async (_request: Request, h: ResponseToolkit) =>
-    h.response(await user.findAll()).code(200);
+export async function findAll(_request: Request, h: ResponseToolkit) {
+  return h.response(await userService.findAll()).code(200);
 }
 
-export function findOne() {
-  return async (request: Request, h: ResponseToolkit) => {
-    const record = await user.findOne(Number(request.params.id));
-    if (!record) throw Boom.notFound('No se encontró el usuario solicitado.');
-    return h.response(record).code(200);
-  };
+export async function findOne(request: Request, h: ResponseToolkit) {
+  const record = await userService.findOne(Number(request.params.id));
+  return h.response(record).code(200);
 }
 
-export function create() {
-  return async (request: Request, h: ResponseToolkit) => {
-    const id = await user.create(request.payload as user.UserInput);
-    return h.response({ id }).code(201);
-  };
+export async function create(request: Request, h: ResponseToolkit) {
+  const id = await userService.create(request.payload as UserInput);
+  return h.response({ id }).code(201);
 }
 
-export function update() {
-  return async (request: Request, h: ResponseToolkit) => {
-    const updated = await user.update(
-      Number(request.params.id),
-      request.payload as user.UserInput,
-    );
-    if (!updated) throw Boom.notFound('No se encontró el usuario solicitado.');
-    return h.response({ message: 'Usuario actualizado.' }).code(200);
-  };
+export async function update(request: Request, h: ResponseToolkit) {
+  await userService.update(
+    Number(request.params.id),
+    request.payload as UserInput,
+  );
+  return h.response({ message: 'Usuario actualizado.' }).code(200);
 }
 
-export function remove() {
-  return async (request: Request, h: ResponseToolkit) => {
-    const removed = await user.remove(Number(request.params.id));
-    if (!removed) throw Boom.notFound('No se encontró el usuario solicitado.');
-    return h.response().code(204);
-  };
+export async function remove(request: Request, h: ResponseToolkit) {
+  await userService.remove(Number(request.params.id));
+  return h.response().code(204);
 }

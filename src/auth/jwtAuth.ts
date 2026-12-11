@@ -1,7 +1,7 @@
 import Boom from '@hapi/boom';
 import Hapi from '@hapi/hapi';
 import jwt, { JwtPayload } from 'jsonwebtoken';
-import * as authModel from './authModel.js';
+import * as userRepository from '../repositories/userRepository.js';
 import { getJwtSecret } from './jwtsecret.js';
 
 export interface AuthCredentials {
@@ -75,7 +75,7 @@ export function registerJwtAuth(server: Hapi.Server): void {
         throw Boom.unauthorized('El token no contiene un usuario válido.');
       }
 
-      const user = await authModel.findById(payload.IDUsuario);
+      const user = await userRepository.findOne(payload.IDUsuario);
       if (!user) {
         throw Boom.unauthorized('La cuenta asociada al token ya no existe.');
       }
