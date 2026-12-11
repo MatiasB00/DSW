@@ -1,7 +1,7 @@
-import { conflict } from '@hapi/boom';
 import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 import { CategoryInput } from '../entities/categoryEntity.js';
+import { toRepositoryError } from './repositoryErrors.js';
 
 export async function findAll() {
     return prisma.categoria.findMany({
@@ -27,6 +27,15 @@ export async function findOne(id: number) {
     });
 }
 
+export async function existsByName(name: string, exceptId?: number): Promise<boolean> {
+    return (await prisma.categoria.count({
+        where: {
+            nombre: name,
+            ...(exceptId === undefined ? {} : { IDCategoria: { not: exceptId } }),
+        },
+    })) > 0;
+}
+
 export async function create(category: CategoryInput): Promise<number> {
     try {
         const created = await prisma.categoria.create({
@@ -39,10 +48,7 @@ export async function create(category: CategoryInput): Promise<number> {
         });
         return created.IDCategoria;
     } catch (error) {
-        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-            throw conflict('Ya existe una categoria con ese nombre.');
-        }
-        throw error;
+        throw toRepositoryError(error);
     }
 }
 
@@ -60,11 +66,8 @@ export async function update(id: number, category: CategoryInput): Promise<boole
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
             if (error.code === 'P2025') return false;
-            if (error.code === 'P2002') {
-                throw conflict('Ya existe una categoría con ese nombre');
-            }
         }
-        throw error;
+        throw toRepositoryError(error);
     }
 }
 
@@ -79,10 +82,7 @@ export async function remove(id: number): Promise<boolean> {
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
             if (error.code === 'P2025') return false;
-            if (error.code === 'P2003') {
-                throw conflict('No se puede eliminar una categoría asociada a productos.');
-            }
         }
-        throw error;
+        throw toRepositoryError(error);
     }
 }

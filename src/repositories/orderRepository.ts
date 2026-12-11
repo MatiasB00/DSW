@@ -1,16 +1,18 @@
-import Boom from '@hapi/boom';
 import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
-import { MAX_MONEY_CENTS, toCents } from '../shared/money.js';
+import { MAX_MONEY_CENTS, MoneyError, toCents } from '../shared/money.js';
 import { printSubtotalCents } from '../shared/printingPrice.js';
-import { CreateOrderInput, INITIAL_ORDER_STATUS, ORDER_STATUSES, OrderStatus } from '../entities/orderEntity.js';
-
-
+import { CreateOrderInput, INITIAL_ORDER_STATUS, OrderStatus } from '../entities/orderEntity.js';
+import {
+    OrderRepositoryError,
+    RepositoryConstraintError,
+    toRepositoryError,
+} from './repositoryErrors.js';
 
 
 function ensureTotal(cents: number): number {
     if (!Number.isSafeInteger(cents) || cents < 0 || cents > MAX_MONEY_CENTS) {
-        throw Boom.badRequest('El subtotal del pedido supera el máximo permitido.');
+        throw new MoneyError('out-of-range');
     }
     return cents;
 }
@@ -137,7 +139,9 @@ export async function create(input: CreateOrderInput): Promise<number> {
             where: { IDUsuario: input.IDUsuario },
             select: { IDUsuario: true },
         });
-        if (!user) throw Boom.notFound(`No existe el usuario ${input.IDUsuario}.`);
+        if (!user) {
+            throw new OrderRepositoryError('user-not-found', `No existe el usuario ${input.IDUsuario}.`);
+        }
 
         const order = await tx.pedido.create({
             data: {
@@ -152,7 +156,7 @@ export async function create(input: CreateOrderInput): Promise<number> {
         let totalCents: number;
         if (input.tipo === 'insumo') {
             if (!input.items?.length) {
-                throw Boom.badRequest('El pedido de insumos debe incluir al menos un producto.');
+                throw new OrderRepositoryError('items-required');
             }
 
             await tx.pedidoinsumo.create({
@@ -166,7 +170,7 @@ export async function create(input: CreateOrderInput): Promise<number> {
                     select: { nombre: true },
                 });
                 if (!product) {
-                    throw Boom.notFound(`No existe el producto ${item.IDProducto}.`);
+                    throw new OrderRepositoryError('product-not-found', `No existe el producto ${item.IDProducto}.`);
                 }
 
                 const stockUpdate = await tx.producto.updateMany({
@@ -181,8 +185,11 @@ export async function create(input: CreateOrderInput): Promise<number> {
                         where: { IDProducto: item.IDProducto },
                         select: { stock: true },
                     });
-                    if (!current) throw Boom.notFound(`No existe el producto ${item.IDProducto}.`);
-                    throw Boom.badRequest(
+                    if (!current) {
+                        throw new OrderRepositoryError('product-not-found', `No existe el producto ${item.IDProducto}.`);
+                    }
+                    throw new OrderRepositoryError(
+                        'insufficient-stock',
                         `Stock insuficiente para "${product.nombre}". Stock disponible: ${current.stock}, solicitado: ${item.cantidad}.`,
                     );
                 }
@@ -193,7 +200,7 @@ export async function create(input: CreateOrderInput): Promise<number> {
                     select: { valor: true },
                 });
                 if (!price) {
-                    throw Boom.notFound(`No existe precio configurado para el producto ${item.IDProducto}.`);
+                    throw new OrderRepositoryError('product-price-not-found', `No existe precio configurado para el producto ${item.IDProducto}.`);
                 }
 
                 const subtotalCents = ensureTotal(toCents(price.valor) * item.cantidad);
@@ -209,7 +216,7 @@ export async function create(input: CreateOrderInput): Promise<number> {
             }
         } else {
             const print = input.impresion;
-            if (!print) throw Boom.badRequest('Faltan los datos del pedido de impresión.');
+            if (!print) throw new OrderRepositoryError('print-details-required');
 
             const price = await tx.preciosimpresiones.findFirst({
                 where: { tamanio: print.tamanio },
@@ -223,7 +230,7 @@ export async function create(input: CreateOrderInput): Promise<number> {
                 },
             });
             if (!price) {
-                throw Boom.badRequest(`No hay precios configurados para el tamaño ${print.tamanio}.`);
+                throw new OrderRepositoryError('printing-price-not-found', `No hay precios configurados para el tamaño ${print.tamanio}.`);
             }
 
             totalCents = printSubtotalCents(print.cantCopias, price, print.tipoColor);
@@ -249,22 +256,13 @@ export async function create(input: CreateOrderInput): Promise<number> {
         return order.IDPedido;
     }, { maxWait: 10000, timeout: 25000 }).catch((error: unknown) => {
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
-            if (error.code === 'P2002') {
-                throw Boom.conflict('El pedido contiene productos repetidos.');
-            }
-            if (error.code === 'P2003') {
-                throw Boom.conflict('No se puede completar el pedido por una relación inválida.');
-            }
+            throw toRepositoryError(error);
         }
         throw error;
     });
 }
 
 export async function update(id: number, status: OrderStatus): Promise<boolean> {
-    if (!ORDER_STATUSES.includes(status)) {
-        throw Boom.badRequest('El estado del pedido no es válido.');
-    }
-
     try {
         await prisma.pedido.update({
             where: { IDPedido: id },
@@ -272,12 +270,9 @@ export async function update(id: number, status: OrderStatus): Promise<boolean> 
         });
         return true;
     } catch (error) {
-        if (
-            error instanceof Prisma.PrismaClientKnownRequestError &&
-            error.code === 'P2025'
-        ) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
             return false;
         }
-        throw error;
+        throw toRepositoryError(error);
     }
 }

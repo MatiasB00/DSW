@@ -1,6 +1,6 @@
-import { conflict } from '@hapi/boom';
 import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
+import { toRepositoryError } from './repositoryErrors.js';
 
 export async function findAll(id: number) {
     return prisma.precio.findMany({
@@ -30,14 +30,6 @@ export async function create(id: number, value: number): Promise<void> {
             }
         });
     } catch (error) {
-        if (error instanceof Prisma.PrismaClientKnownRequestError) {
-            if (error.code === 'P2003') {
-                throw conflict('El ID de producto no existe.');
-            }
-            if (error.code === 'P2002') {
-                throw conflict('El precio ya existe.');
-            }
-        }
-        throw error;
+        throw toRepositoryError(error);
     }
 }

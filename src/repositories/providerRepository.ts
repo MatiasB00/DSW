@@ -1,7 +1,7 @@
-import { conflict } from '@hapi/boom';
 import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 import { ProviderInput } from '../entities/providerEntity.js';
+import { toRepositoryError } from './repositoryErrors.js';
 
 function isPrismaError(
     error: unknown,
@@ -37,6 +37,18 @@ export async function findOne(id: number) {
     });
 }
 
+export async function hasUniqueFieldConflict(
+    provider: ProviderInput,
+    exceptId?: number,
+): Promise<boolean> {
+    return (await prisma.proveedor.count({
+        where: {
+            OR: [{ cuit: provider.cuit }, { email: provider.email }],
+            ...(exceptId === undefined ? {} : { IDProveedor: { not: exceptId } }),
+        },
+    })) > 0;
+}
+
 export async function create(provider: ProviderInput): Promise<number> {
     try {
         const created = await prisma.proveedor.create({
@@ -51,10 +63,7 @@ export async function create(provider: ProviderInput): Promise<number> {
         });
         return created.IDProveedor;
     } catch (error) {
-        if (isPrismaError(error) && error.code === 'P2002') {
-            throw conflict('Ya existe un proveedor con ese CUIT o email.');
-        }
-        throw error;
+        throw toRepositoryError(error);
     }
 }
 
@@ -76,11 +85,8 @@ export async function update(id: number, provider: ProviderInput): Promise<boole
     } catch (error) {
         if (isPrismaError(error)) {
             if (error.code === 'P2025') return false;
-            if (error.code === 'P2002') {
-                throw conflict('Ya existe un proveedor con ese CUIT o email.');
-            }
         }
-        throw error;
+        throw toRepositoryError(error);
     }
 }
 
@@ -91,10 +97,7 @@ export async function remove(id: number): Promise<boolean> {
     } catch (error) {
         if (isPrismaError(error)) {
             if (error.code === 'P2025') return false;
-            if (error.code === 'P2003') {
-                throw conflict('No se puede eliminar un proveedor asociado a productos.');
-            }
         }
-        throw error;
+        throw toRepositoryError(error);
     }
 }

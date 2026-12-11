@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { getJwtSecret } from '../auth/jwtsecret.js';
 import { LoginInput, UserRegistrationInput } from '../entities/authEntity.js';
 import * as userRepository from '../repositories/userRepository.js';
+import { RepositoryConstraintError } from '../repositories/repositoryErrors.js';
 
 function createToken(user: { IDUsuario: number; email: string }) {
     return jwt.sign(
@@ -20,12 +21,20 @@ export async function register(payload: UserRegistrationInput) {
     }
 
     const passwordHash = await bcrypt.hash(payload.contrasenia, 10);
-    const userId = await userRepository.create({
-        nombre: payload.nombre,
-        apellido: payload.apellido,
-        email: payload.email,
-        contraseniaHash: passwordHash,
-    });
+    let userId: number;
+    try {
+        userId = await userRepository.create({
+            nombre: payload.nombre,
+            apellido: payload.apellido,
+            email: payload.email,
+            contraseniaHash: passwordHash,
+        });
+    } catch (error) {
+        if (error instanceof RepositoryConstraintError && error.constraint === 'unique') {
+            throw Boom.conflict('El email ya está registrado');
+        }
+        throw error;
+    }
 
     const newUser = await userRepository.findOne(userId);
     if (!newUser) {

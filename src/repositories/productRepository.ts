@@ -1,7 +1,7 @@
 import { prisma } from '../../lib/prisma.js';
 import { Prisma } from '../../generated/prisma/client.js';
-import { conflict } from '@hapi/boom';
 import { ProductInput } from '../entities/productEntity.js';
+import { toRepositoryError } from './repositoryErrors.js';
 
 export async function findAll() {
     const products = await prisma.producto.findMany({
@@ -70,6 +70,24 @@ export async function findOne(id: number) {
     };
 }
 
+export async function referencesExist(input: ProductInput): Promise<boolean> {
+    const [provider, category] = await Promise.all([
+        input.IDProveedor == null
+            ? Promise.resolve(true)
+            : prisma.proveedor.findUnique({
+                where: { IDProveedor: input.IDProveedor },
+                select: { IDProveedor: true },
+            }).then(Boolean),
+        input.IDCategoria == null
+            ? Promise.resolve(true)
+            : prisma.categoria.findUnique({
+                where: { IDCategoria: input.IDCategoria },
+                select: { IDCategoria: true },
+            }).then(Boolean),
+    ]);
+    return provider && category;
+}
+
 export async function create(product: ProductInput): Promise<number> {
     try {
         const created = await prisma.producto.create({
@@ -83,13 +101,7 @@ export async function create(product: ProductInput): Promise<number> {
         });
         return created.IDProducto;
     } catch (error) {
-        if (
-            error instanceof Prisma.PrismaClientKnownRequestError &&
-            error.code === 'P2003'
-        ) {
-            throw conflict('El proveedor o la categoría indicados no existen.');
-        }
-        throw error;
+        throw toRepositoryError(error);
     }
 }
 
@@ -121,11 +133,8 @@ export async function update(id: number, product: ProductInput): Promise<boolean
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
             if (error.code === 'P2025') return false;
-            if (error.code === 'P2003') {
-                throw conflict('El proveedor o la categoría indicados no existen.');
-            }
         }
-        throw error;
+        throw toRepositoryError(error);
     }
 }
 
@@ -140,10 +149,7 @@ export async function remove(id: number): Promise<boolean> {
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
             if (error.code === 'P2025') return false;
-            if (error.code === 'P2003') {
-                throw conflict('No se puede eliminar el producto porque está asociado a un pedido.');
-            }
         }
-        throw error;
+        throw toRepositoryError(error);
     }
 }

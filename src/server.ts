@@ -3,6 +3,7 @@ import Inert from '@hapi/inert';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { prisma } from '../lib/prisma.js';
+import { RepositoryFailureError } from './repositories/repositoryErrors.js';
 import { routes } from './routes.js';
 import { registerJwtAuth } from './auth/jwtAuth.js';
 
@@ -53,11 +54,15 @@ export async function createServer(): Promise<Hapi.Server> {
 
   server.events.on('request', (request, event) => {
     if (event.error) {
+      const errorMessage = event.error instanceof Error
+        ? event.error.message
+        : String(event.error);
       console.error(
-        `Error en ${request.method.toUpperCase()} ${request.path}: ${
-          event.error instanceof Error ? event.error.message : String(event.error)
-        }`,
+        `Error en ${request.method.toUpperCase()} ${request.path}: ${errorMessage}`,
       );
+      if (event.error instanceof RepositoryFailureError) {
+        console.error('Error original de la base de datos:', event.error.originalError);
+      }
     }
   });
 

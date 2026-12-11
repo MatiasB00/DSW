@@ -1,7 +1,7 @@
-import { conflict } from '@hapi/boom';
 import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 import { PrintingPriceInput } from '../entities/printingPriceEntity.js';
+import { toRepositoryError } from './repositoryErrors.js';
 
 function isPrismaError(
     error: unknown,
@@ -53,10 +53,7 @@ export async function create(input: PrintingPriceInput): Promise<void> {
             });
         }, { maxWait: 10000, timeout: 25000 });
     } catch (error) {
-        if (isPrismaError(error) && error.code === 'P2002') {
-            throw conflict('Ya existe un precio para ese tamaño y fecha.');
-        }
-        throw error;
+        throw toRepositoryError(error);
     }
 }
 
@@ -101,14 +98,8 @@ export async function update(
         }, { maxWait: 10000, timeout: 25000 });
     } catch (error) {
         if (isPrismaError(error)) {
-            if (error.code === 'P2002') {
-                throw conflict('Ya existe un precio para ese tamaño y fecha.');
-            }
-            if (error.code === 'P2003') {
-                throw conflict('No se puede cambiar el tamaño: hay pedidos que usan este precio.');
-            }
             if (error.code === 'P2025') return false;
         }
-        throw error;
+        throw toRepositoryError(error);
     }
 }

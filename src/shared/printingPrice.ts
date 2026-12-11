@@ -1,5 +1,4 @@
-import Boom from '@hapi/boom';
-import { MAX_MONEY_CENTS, MoneyInput, toCents } from './money.js';
+import { MAX_MONEY_CENTS, MoneyError, MoneyInput, toCents } from './money.js';
 
 export interface PrintingPrice {
   precioTamanio: MoneyInput;
@@ -25,7 +24,7 @@ export function printSubtotalCents(
       BigInt(factorHundredths) + 50n) / 100n;
 
   if (subtotalCents > BigInt(MAX_MONEY_CENTS)) {
-    throw Boom.badRequest('El subtotal del pedido supera el máximo permitido.');
+    throw new MoneyError('out-of-range');
   }
   return Number(subtotalCents);
 }

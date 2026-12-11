@@ -2,11 +2,17 @@ import Boom from '@hapi/boom';
 import { AuthCredentials } from '../auth/jwtAuth.js';
 import {
     CreateOrderInput,
+    ORDER_STATUSES,
     OrderStatus,
     PrintOrderInput,
     UploadedPdf,
 } from '../entities/orderEntity.js';
 import * as orderRepository from '../repositories/orderRepository.js';
+import {
+    OrderRepositoryError,
+    RepositoryConstraintError,
+} from '../repositories/repositoryErrors.js';
+import { MoneyError } from '../shared/money.js';
 import { sendOrderConfirmationEmail } from './emailService.js';
 
 const MAX_PRINT_FILE_BYTES = 20 * 1024 * 1024;
@@ -55,10 +61,22 @@ export async function create(
     payload: Omit<CreateOrderInput, 'IDUsuario'>,
     credentials: AuthCredentials,
 ) {
-    const orderId = await orderRepository.create({
-        ...payload,
-        IDUsuario: credentials.userId,
-    });
+    if (payload.tipo === 'insumo') {
+        const productIds = (payload.items ?? []).map((item) => item.IDProducto);
+        if (new Set(productIds).size !== productIds.length) {
+            throw Boom.conflict('El pedido contiene productos repetidos.');
+        }
+    }
+
+    let orderId: number;
+    try {
+        orderId = await orderRepository.create({
+            ...payload,
+            IDUsuario: credentials.userId,
+        });
+    } catch (error) {
+        throwOrderError(error);
+    }
     const order = await orderRepository.findOne(orderId);
     if (order) {
         await sendOrderConfirmationEmail(order, {
@@ -76,11 +94,16 @@ export async function createPrint(
     credentials: AuthCredentials,
 ) {
     const fileName = await validatePdf(uploadedFile);
-    const orderId = await orderRepository.create({
-        IDUsuario: credentials.userId,
-        tipo: 'impresion',
-        impresion: details,
-    });
+    let orderId: number;
+    try {
+        orderId = await orderRepository.create({
+            IDUsuario: credentials.userId,
+            tipo: 'impresion',
+            impresion: details,
+        });
+    } catch (error) {
+        throwOrderError(error);
+    }
     const order = await orderRepository.findOne(orderId);
     if (order) {
         await sendOrderConfirmationEmail(
@@ -97,7 +120,41 @@ export async function createPrint(
 }
 
 export async function update(id: number, status: OrderStatus) {
+    if (!ORDER_STATUSES.includes(status)) {
+        throw Boom.badRequest('El estado del pedido no es válido.');
+    }
     const updated = await orderRepository.update(id, status);
     if (!updated) throw Boom.notFound('No se encontró el pedido solicitado.');
     return orderRepository.findOne(id);
+}
+
+function throwOrderError(error: unknown): never {
+    if (error instanceof RepositoryConstraintError) {
+        if (error.constraint === 'unique') {
+            throw Boom.conflict('El pedido contiene productos repetidos.');
+        }
+        throw Boom.conflict('No se puede completar el pedido por una relación inválida.');
+    }
+    if (error instanceof OrderRepositoryError) {
+        switch (error.code) {
+            case 'user-not-found':
+            case 'product-not-found':
+            case 'product-price-not-found':
+                throw Boom.notFound(error.message);
+            case 'items-required':
+                throw Boom.badRequest('El pedido de insumos debe incluir al menos un producto.');
+            case 'insufficient-stock':
+            case 'printing-price-not-found':
+                throw Boom.badRequest(error.message);
+            case 'print-details-required':
+                throw Boom.badRequest('Faltan los datos del pedido de impresión.');
+        }
+    }
+    if (error instanceof MoneyError) {
+        if (error.reason === 'out-of-range') {
+            throw Boom.badRequest('El subtotal del pedido supera el máximo permitido.');
+        }
+        throw Boom.badRequest('El importe debe tener hasta dos decimales.');
+    }
+    throw error;
 }

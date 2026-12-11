@@ -1,10 +1,7 @@
-import { conflict } from '@hapi/boom';
 import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 import { UserInput } from '../entities/userEntity.js';
-
-
-
+import { toRepositoryError } from './repositoryErrors.js';
 
 function isPrismaError(
     error: unknown,
@@ -52,6 +49,15 @@ export async function findByEmail(email: string) {
     });
 }
 
+export async function emailExists(email: string, exceptId?: number): Promise<boolean> {
+    return (await prisma.usuario.count({
+        where: {
+            email,
+            ...(exceptId === undefined ? {} : { IDUsuario: { not: exceptId } }),
+        },
+    })) > 0;
+}
+
 export async function create(user: UserInput): Promise<number> {
     try {
         const created = await prisma.usuario.create({
@@ -65,10 +71,7 @@ export async function create(user: UserInput): Promise<number> {
         });
         return created.IDUsuario;
     } catch (error) {
-        if (isPrismaError(error) && error.code === 'P2002') {
-            throw conflict('Ya existe un usuario con ese email.');
-        }
-        throw error;
+        throw toRepositoryError(error);
     }
 }
 
@@ -87,11 +90,8 @@ export async function update(id: number, user: UserInput): Promise<boolean> {
     } catch (error) {
         if (isPrismaError(error)) {
             if (error.code === 'P2025') return false;
-            if (error.code === 'P2002') {
-                throw conflict('Ya existe un usuario con ese email.');
-            }
         }
-        throw error;
+        throw toRepositoryError(error);
     }
 }
 
@@ -102,10 +102,7 @@ export async function remove(id: number): Promise<boolean> {
     } catch (error) {
         if (isPrismaError(error)) {
             if (error.code === 'P2025') return false;
-            if (error.code === 'P2003') {
-                throw conflict('No se puede eliminar un usuario que tiene pedidos.');
-            }
         }
-        throw error;
+        throw toRepositoryError(error);
     }
 }
