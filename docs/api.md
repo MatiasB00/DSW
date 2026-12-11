@@ -1,33 +1,32 @@
-# REST API Documentation
+# Documentación de la API REST
 
-All endpoints are served under the `/api` prefix using JSON, except
-`/api/pedidos/impresion`, which uses `multipart/form-data`.
+Todos los endpoints se exponen bajo el prefijo `/api` en formato JSON (excepto `/api/pedidos/impresion`, que utiliza `multipart/form-data`).
 
-## Authentication and authorization
+## Autenticación y Autorización
 
-* Protected endpoints require this header:
+* Los endpoints protegidos requieren el header:
   ```http
   Authorization: Bearer <token>
   ```
-* JWT tokens are valid for **8 hours** (`HS256`).
-* **Common error codes:**
-  * `400 Bad Request`: Joi validation error or business rule violation (for example, insufficient stock).
-  * `401 Unauthorized`: missing, expired, or invalid token; or invalid login credentials.
-  * `403 Forbidden`: authenticated user does not have the `admin` role required by an administrative route.
-  * `404 Not Found`: resource does not exist or the user is not allowed to view it.
-  * `409 Conflict`: uniqueness violation (duplicate email, CUIT, or category) or referential integrity violation.
+* El token JWT tiene una vigencia de **8 horas** (`HS256`).
+* **Códigos de error comunes:**
+  * `400 Bad Request`: error de validación Joi o regla de negocio (por ej. stock insuficiente).
+  * `401 Unauthorized`: token faltante, expirado o inválido; o credenciales incorrectas en login.
+  * `403 Forbidden`: usuario autenticado sin rol `admin` en una ruta administrativa.
+  * `404 Not Found`: recurso inexistente o sin permisos para visualizarlo.
+  * `409 Conflict`: violación de unicidad (email/CUIT/categoría duplicada) o integridad referencial.
 
 ---
 
-## 1. Authentication (`/api/auth`)
+## 1. Autenticación (`/api/auth`)
 
-| Method | Route | Access | Description |
+| Método | Ruta | Acceso | Descripción |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/register` | Public | Registers a user with the `cliente` role and returns `{ mensaje, token, usuario }`. |
-| `POST` | `/api/auth/login` | Public | Validates credentials and returns `{ mensaje, token, usuario }`. |
-| `GET` | `/api/auth/me` | JWT (`cliente` / `admin`) | Returns the authenticated user's data (`IDUsuario`, `nombre`, `apellido`, `email`, `rol`). |
+| `POST` | `/api/auth/register` | Público | Registra un usuario con rol `cliente` y devuelve `{ mensaje, token, usuario }`. |
+| `POST` | `/api/auth/login` | Público | Valida credenciales y devuelve `{ mensaje, token, usuario }`. |
+| `GET` | `/api/auth/me` | JWT (`cliente` / `admin`) | Devuelve los datos del usuario autenticado (`IDUsuario`, `nombre`, `apellido`, `email`, `rol`). |
 
-* **`POST /api/auth/register` body:**
+* **Body `POST /api/auth/register`:**
   ```json
   {
     "nombre": "Juan",
@@ -36,7 +35,7 @@ All endpoints are served under the `/api` prefix using JSON, except
     "contrasenia": "secreto123"
   }
   ```
-* **`POST /api/auth/login` body:**
+* **Body `POST /api/auth/login`:**
   ```json
   {
     "email": "juan@ejemplo.com",
@@ -46,77 +45,77 @@ All endpoints are served under the `/api` prefix using JSON, except
 
 ---
 
-## 2. Users (`/api/usuarios`)
+## 2. Usuarios (`/api/usuarios`)
 
-| Method | Route | Access | Description |
+| Método | Ruta | Acceso | Descripción |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/usuarios` | `admin` | Lists all users without exposing passwords. |
-| `GET` | `/api/usuarios/{id}` | `admin` | Retrieves a user by ID. |
-| `POST` | `/api/usuarios` | `admin` | Creates a user (`nombre`, `apellido`, `email`, `contraseniaHash`). |
-| `PUT` | `/api/usuarios/{id}` | `admin` | Updates an existing user. |
-| `DELETE` | `/api/usuarios/{id}` | `admin` | Deletes a user (returns `409` if the user has associated orders). |
+| `GET` | `/api/usuarios` | `admin` | Lista todos los usuarios sin exponer contraseñas. |
+| `GET` | `/api/usuarios/{id}` | `admin` | Obtiene un usuario por ID. |
+| `POST` | `/api/usuarios` | `admin` | Crea un usuario (`nombre`, `apellido`, `email`, `contraseniaHash`). |
+| `PUT` | `/api/usuarios/{id}` | `admin` | Actualiza un usuario existente. |
+| `DELETE` | `/api/usuarios/{id}` | `admin` | Elimina un usuario (rechaza con `409` si posee pedidos asociados). |
 
 ---
 
-## 3. Providers (`/api/proveedores`)
+## 3. Proveedores (`/api/proveedores`)
 
-| Method | Route | Access | Description |
+| Método | Ruta | Acceso | Descripción |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/proveedores` | `admin` | Lists all registered providers. |
-| `GET` | `/api/proveedores/{id}` | `admin` | Retrieves a provider by ID. |
-| `POST` | `/api/proveedores` | `admin` | Creates a provider (`cuit`, `razonSocial`, `email`, `telefono?`, `direccion?`). |
-| `PUT` | `/api/proveedores/{id}` | `admin` | Updates provider data. |
-| `DELETE` | `/api/proveedores/{id}` | `admin` | Deletes a provider (`ON DELETE SET NULL` for associated products). |
+| `GET` | `/api/proveedores` | `admin` | Lista todos los proveedores registrados. |
+| `GET` | `/api/proveedores/{id}` | `admin` | Obtiene un proveedor por ID. |
+| `POST` | `/api/proveedores` | `admin` | Crea un proveedor (`cuit`, `razonSocial`, `email`, `telefono?`, `direccion?`). |
+| `PUT` | `/api/proveedores/{id}` | `admin` | Actualiza los datos de un proveedor. |
+| `DELETE` | `/api/proveedores/{id}` | `admin` | Elimina un proveedor (`ON DELETE SET NULL` en productos asociados). |
 
 ---
 
-## 4. Categories (`/api/categorias`)
+## 4. Categorías (`/api/categorias`)
 
-| Method | Route | Access | Description |
+| Método | Ruta | Acceso | Descripción |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/categorias` | Public | Lists all categories in alphabetical order. |
-| `GET` | `/api/categorias/{id}` | Public | Retrieves a category by ID. |
-| `POST` | `/api/categorias` | `admin` | Creates a category (`nombre` up to 30 characters). |
-| `PUT` | `/api/categorias/{id}` | `admin` | Updates a category name. |
-| `DELETE` | `/api/categorias/{id}` | `admin` | Deletes a category (`ON DELETE SET NULL` for associated products). |
+| `GET` | `/api/categorias` | Público | Lista todas las categorías ordenadas alfabéticamente. |
+| `GET` | `/api/categorias/{id}` | Público | Obtiene una categoría por ID. |
+| `POST` | `/api/categorias` | `admin` | Crea una categoría (`nombre` hasta 30 caracteres). |
+| `PUT` | `/api/categorias/{id}` | `admin` | Actualiza el nombre de una categoría. |
+| `DELETE` | `/api/categorias/{id}` | `admin` | Elimina una categoría (`ON DELETE SET NULL` en productos asociados). |
 
 ---
 
-## 5. Products and product prices (`/api/productos`)
+## 5. Productos y Precios de Productos (`/api/productos`)
 
-| Method | Route | Access | Description |
+| Método | Ruta | Acceso | Descripción |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/productos` | Public | Lists products with their category, provider, and latest current price. |
-| `GET` | `/api/productos/{id}` | Public | Retrieves a product with its latest current price. |
-| `POST` | `/api/productos` | `admin` | Creates a product (`nombre`, `descripcion`, `stock?`, `IDProveedor?`, `IDCategoria?`). |
-| `PUT` | `/api/productos/{id}` | `admin` | Updates an existing product. |
-| `DELETE` | `/api/productos/{id}` | `admin` | Deletes a product (returns `409` if it appears in an order). |
-| `GET` | `/api/productos/{id}/precios` | `admin` | Lists a product's price history from newest to oldest. |
-| `POST` | `/api/productos/{id}/precios` | `admin` | Registers a new current price (`{ "valor": 12500.00 }`). |
+| `GET` | `/api/productos` | Público | Lista productos con su categoría, proveedor y precio vigente más reciente. |
+| `GET` | `/api/productos/{id}` | Público | Obtiene un producto con su precio vigente más reciente. |
+| `POST` | `/api/productos` | `admin` | Crea un producto (`nombre`, `descripcion`, `stock?`, `IDProveedor?`, `IDCategoria?`). |
+| `PUT` | `/api/productos/{id}` | `admin` | Actualiza un producto existente. |
+| `DELETE` | `/api/productos/{id}` | `admin` | Elimina un producto (rechaza con `409` si figura en algún pedido). |
+| `GET` | `/api/productos/{id}/precios` | `admin` | Lista el historial de precios de un producto ordenados del más reciente al más antiguo. |
+| `POST` | `/api/productos/{id}/precios` | `admin` | Registra un nuevo precio vigente (`{ "valor": 12500.00 }`). |
 
 ---
 
-## 6. Printing prices (`/api/precios-impresiones`)
+## 6. Precios de Impresiones (`/api/precios-impresiones`)
 
-| Method | Route | Access | Description |
+| Método | Ruta | Acceso | Descripción |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/precios-impresiones` | Public | Lists current prices by size (`A1`, `A2`, `A3`, `A4`, `A5`, `A6`). |
-| `POST` | `/api/precios-impresiones` | `admin` | Registers a new price for a size (`tamanio`, `precioTamanio`, `precioByN`, `precioColor`, `factorGanancia`). |
-| `PUT` | `/api/precios-impresiones/{tamanio}/{fechaDesde}` | `admin` | Updates an existing price identified by size and ISO date (`fechaDesde`). `DELETE` is not available. |
+| `GET` | `/api/precios-impresiones` | Público | Lista los precios vigentes por tamaño (`A1`, `A2`, `A3`, `A4`, `A5`, `A6`). |
+| `POST` | `/api/precios-impresiones` | `admin` | Registra una nueva tarifa para un tamaño (`tamanio`, `precioTamanio`, `precioByN`, `precioColor`, `factorGanancia`). |
+| `PUT` | `/api/precios-impresiones/{tamanio}/{fechaDesde}` | `admin` | Modifica una tarifa existente identificada por tamaño y fecha ISO (`fechaDesde`). No existe `DELETE`. |
 
 ---
 
-## 7. Orders (`/api/pedidos`)
+## 7. Pedidos (`/api/pedidos`)
 
-| Method | Route | Access | Description |
+| Método | Ruta | Acceso | Descripción |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/pedidos` | JWT | Lists the customer's own orders, or all orders for an `admin`. |
-| `GET` | `/api/pedidos/{id}` | JWT | Retrieves the full order details (supply items or printing parameters). Only the owner or an `admin` may view it. |
-| `POST` | `/api/pedidos` | JWT | Creates a supply order, decrements stock transactionally, calculates the total on the server, and sends a summary email. |
-| `POST` | `/api/pedidos/impresion` | JWT | Creates a printing order (`multipart/form-data` with a PDF <= 20 MB), calculates the subtotal on the server, and sends a summary email. |
-| `PATCH` | `/api/pedidos/{id}/estado` | `admin` | Updates the order status (`en preparacion`, `entregado`, `cancelado`). |
+| `GET` | `/api/pedidos` | JWT | Lista los pedidos propios si el rol es `cliente`, o todos los pedidos si es `admin`. |
+| `GET` | `/api/pedidos/{id}` | JWT | Obtiene el detalle completo de un pedido (ítems de insumos o parámetros de impresión). Solo dueño o `admin`. |
+| `POST` | `/api/pedidos` | JWT | Crea un pedido de insumos desde el carrito, descuenta stock en transacción, calcula total en servidor y envía mail resumen. |
+| `POST` | `/api/pedidos/impresion` | JWT | Crea un pedido de impresión (`multipart/form-data` con PDF <= 20 MB), calcula subtotal en servidor y envía mail resumen. |
+| `PATCH` | `/api/pedidos/{id}/estado` | `admin` | Actualiza el estado del pedido (`en preparacion`, `entregado`, `cancelado`). |
 
-* **Example `POST /api/pedidos`:**
+* **Ejemplo `POST /api/pedidos`:**
   ```json
   {
     "tipo": "insumo",
@@ -127,10 +126,10 @@ All endpoints are served under the `/api` prefix using JSON, except
   }
   ```
 
-* **`POST /api/pedidos/impresion` fields (`multipart/form-data`):**
-  * `archivo`: valid `.pdf` file (max 20 MB, validated by extension and `%PDF-` header; not stored on the server).
+* **Campos `POST /api/pedidos/impresion` (`multipart/form-data`):**
+  * `archivo`: archivo `.pdf` válido (máx. 20 MB, validado por extensión y cabecera `%PDF-`; no se almacena en servidor).
   * `tamanio`: `"A1"` | `"A2"` | `"A3"` | `"A4"` | `"A5"` | `"A6"`.
   * `tipoColor`: `"blanco y negro"` | `"color"`.
   * `faz`: `"simple"` | `"doble"`.
-  * `cantCopias`: integer `>= 1` (total physical sheets to print).
-  * `observacion`: optional text (up to 2000 characters).
+  * `cantCopias`: entero `>= 1` (total de hojas físicas a imprimir).
+  * `observacion`: texto opcional (máx. 2000 caracteres).

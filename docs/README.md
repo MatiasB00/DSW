@@ -1,32 +1,33 @@
-# DupliK8 Project Documentation
+# Documentación del Proyecto — DupliK8
 
-Entry point for the Software Development practical project documentation.
+Punto de entrada de la documentación del Trabajo Práctico de Desarrollo de Software.
 
-## Documentation Index
+## Índice de Documentación
 
-* [Project proposal](../Propuesta/proposal.md)
-* [Installation and setup instructions](instalacion.md)
-* [REST API documentation](api.md)
-* [Test documentation and execution evidence](testing.md)
+* [Propuesta del TP](../Propuesta/proposal.md)
+* [Instrucciones de instalación y ejecución](instalacion.md)
+* [Documentación de la API REST](api.md)
+* [Documentación y evidencia de tests](testing.md)
 
 ---
 
-## Deliverables and Links
+## Entregas y Enlaces
 
-* **Deployed application (Render):** [https://duplik8.onrender.com](https://duplik8.onrender.com)
-* **Repository:** [https://github.com/MatiasB00/DSW](https://github.com/MatiasB00/DSW)
-* **Pull requests (PR / MR):**
-  * Change history (commits on main): https://github.com/MatiasB00/DSW/commits/main
-* **Demo video:**
+* **Aplicación deployada (Render):** [https://duplik8.onrender.com](https://duplik8.onrender.com)
+* **Repositorio:** [https://github.com/MatiasB00/DSW](https://github.com/MatiasB00/DSW)
+* **Pull Requests (PR / MR):**
+  * Historial de cambios (commits en main): https://github.com/MatiasB00/DSW/commits/main
+* **Video Demo:**
   * https://www.youtube.com/watch?v=kvSG9SXQcW4
-* **Meeting minutes and progress tracking / issues:**
+* **Minutas de reunión y tracking de avance / issues:**
   * --
 
 ---
 
-## Test Account Credentials (Deployment)
+## Credenciales de Prueba (Deploy)
 
-| Role | Email | Password |
+
+| Rol | Email | Contraseña |
 | :--- | :--- | :--- |
-| **Administrator** | `admin@admin.com` | `admin123` |
-| **Customer** | `test@test.com` | `test123` |
+| **Administrador** | `admin@admin.com` | `admin123` |
+| **Cliente** | `test@test.com` | `test123` |

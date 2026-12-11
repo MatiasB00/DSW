@@ -1,42 +1,46 @@
-# Software Development Project Proposal
+# Propuesta TP DSW
 
-## Team
-### Members
+## Grupo
+### Integrantes
 * 48009 - Matias Bilicich
 * 50301 - Franco Sartirana
 
-### Repositories
+### Repositorios
 * [monorepo](https://github.com/MatiasB00/DSW)
 
-## Topic
-### Description
-Web portal for a wholesale printing business, where customers can create and manage orders for both supplies and printing services.
+## Tema
+### Descripción
+Portal web de un comercio de imprenta mayorista, desde el cual se pueden crear y gestionar pedidos, tanto de insumos como de impresión.
 
-### Model
+
+### Modelo
 
 <img width="1255" height="542" alt="DiagramaDSW drawio (1)" src="https://github.com/user-attachments/assets/8a3fd066-cb67-4e79-aa4c-6881a00d3ed2" />
 
-## Functional Scope
 
-### Minimum Scope
+## Alcance Funcional 
 
-Core requirements:
-| Requirement | Details |
+### Alcance Mínimo
+
+Regularidad:
+|Req|Detalle|
 |:-|:-|
-| Basic CRUD | 1. User CRUD<br>2. Provider CRUD<br>3. Product CRUD<br>4. Category CRUD |
-| Dependent CRUD | 1. Order CRUD {depends on} User CRUD<br>2. Price CRUD {depends on} Product CRUD |
-| List and detail views | 1. Product list filterable by name and category, sortable by price => detail view shows complete information.<br>2. Provider list searchable by business name or CUIT => provider details and corresponding buttons are displayed. |
-| Use case / Epic | 1. User registration and login<br>2. Add products to the cart and manage quantities |
+|CRUD simple|1. CRUD Usuario<br>2. CRUD Proveedores<br>3. CRUD Productos<br>4. CRUD Categorías|
+|CRUD dependiente|1. CRUD Pedido {depende de} CRUD Usuario<br>2. CRUD Precio {depende de} CRUD Producto|
+|Listado<br>+<br>detalle| 1. Listado de productos filtrado por nombre y categoría, con ordenamiento por precio => Detalle muestra info completa. <br> 2. Listado de proveedores, buscables por razón social o CUIT => se muestra el proveedor con sus datos y respectivos botones.|
+|CUU/Epic|1. Registro e inicio de sesión de un usuario<br>2. Agregar productos al carrito y gestión de cantidades|
 
-Additional approval requirements:
-| Requirement | Details |
+
+Adicionales para Aprobación
+|Req|Detalle|
 |:-|:-|
-| CRUD | 1. User CRUD<br>2. Provider CRUD<br>3. Product CRUD<br>4. Category CRUD<br>5. Price CRUD<br>6. Order CRUD |
-| Use case / Epic | 1. User registration and login<br>2. Add products to the cart and manage quantities<br>3. Check out and invoice the complete order |
+|CRUD |1. CRUD Usuario<br>2. CRUD Proveedores<br>3. CRUD Productos<br>4. CRUD Categorías<br>5. CRUD Precio<br>6. CRUD Pedido<br>|
+|CUU/Epic|1. Registro e inicio de sesión de un usuario<br>2. Agregar productos al carrito y gestión de cantidades<br>3. Realizar el check-out y facturación de pedido completo|
 
-### Optional Additional Scope
 
-| Requirement | Details |
+### Alcance Adicional Voluntario
+
+|Req|Detalle|
 |:-|:-|
-| Listings | 1. Filter providers by name in the admin panel.<br>2. List previous orders in the customer portal, with details and filters by ID, type, and price. |
-| Use case / Epic | 1. Consume external services<br>2. Cancel an order |
+|Listados |1. En panel admin, filtrado de proveedores por nombre. <br>2. En portal de cliente, listado de pedidos anteriores con detalle, filtrables por id, tipo y precio.|
+|CUU/Epic|1. Consumir servicios<br>2. Cancelación de pedido|
