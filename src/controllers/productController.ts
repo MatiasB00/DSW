@@ -1,42 +1,30 @@
-import Boom from '@hapi/boom';
 import { Request, ResponseToolkit } from '@hapi/hapi';
-import * as product from '../models/productModel.js';
+import { ProductInput } from '../entities/productEntity.js';
+import * as productService from '../services/productService.js';
 
-export function findAll() {
-  return async (_request: Request, h: ResponseToolkit) =>
-    h.response(await product.findAll()).code(200);
+export async function findAll(_request: Request, h: ResponseToolkit) {
+  return h.response(await productService.findAll()).code(200);
 }
 
-export function findOne() {
-  return async (request: Request, h: ResponseToolkit) => {
-    const record = await product.findOne(Number(request.params.id));
-    if (!record) throw Boom.notFound('No se encontró el producto solicitado.');
-    return h.response(record).code(200);
-  };
+export async function findOne(request: Request, h: ResponseToolkit) {
+  const record = await productService.findOne(Number(request.params.id));
+  return h.response(record).code(200);
 }
 
-export function create() {
-  return async (request: Request, h: ResponseToolkit) => {
-    const id = await product.create(request.payload as product.productInput);
-    return h.response({ id }).code(201);
-  };
+export async function create(request: Request, h: ResponseToolkit) {
+  const id = await productService.create(request.payload as ProductInput);
+  return h.response({ id }).code(201);
 }
 
-export function update() {
-  return async (request: Request, h: ResponseToolkit) => {
-    const updated = await product.update(
-      Number(request.params.id),
-      request.payload as product.productInput,
-    );
-    if (!updated) throw Boom.notFound('No se encontró el producto solicitado.');
-    return h.response({ message: 'Producto actualizado.' }).code(200);
-  };
+export async function update(request: Request, h: ResponseToolkit) {
+  await productService.update(
+    Number(request.params.id),
+    request.payload as ProductInput,
+  );
+  return h.response({ message: 'Producto actualizado.' }).code(200);
 }
 
-export function remove() {
-  return async (request: Request, h: ResponseToolkit) => {
-    const removed = await product.remove(Number(request.params.id));
-    if (!removed) throw Boom.notFound('No se encontró el producto solicitado.');
-    return h.response().code(204);
-  };
+export async function remove(request: Request, h: ResponseToolkit) {
+  await productService.remove(Number(request.params.id));
+  return h.response().code(204);
 }
